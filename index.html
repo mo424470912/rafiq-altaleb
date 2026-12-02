@@ -1,1488 +1,559 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رفيق الطالب</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#115e59">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="apple-touch-icon" href="icon-512.png">
-<meta name="theme-color" content="#0A1128">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="رفيق الطالب">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-auth-compat.js"></script>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>تأهيل السند</title>
 <style>
-  :root{
-    --bg1:#0A1128;--bg2:#0E1B3D;
-    --glass:rgba(255,255,255,.055);--glass-strong:rgba(255,255,255,.09);--glass-border:rgba(255,255,255,.13);
-    --ink:#EAF1FF;--muted:#8CA0C7;
-    --accent:#3B9EFF;--accent2:#38D6FF;--accent-ink:#BFE3FF;
-    --done:#2ED47A;--danger:#FF6270;
-    --r-lg:22px;--r-md:16px;--r-sm:12px;
-    --shadow-md:0 18px 44px rgba(2,6,20,.5);
-    --display:'Reem Kufi','IBM Plex Sans Arabic',Tahoma,sans-serif;
-  }
-  *{box-sizing:border-box}
-  html{scroll-padding-bottom:110px}
-  body{margin:0;min-height:100vh;color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.65;
-    background:
-      radial-gradient(520px 340px at 12% -4%, rgba(56,150,255,.30), transparent 60%),
-      radial-gradient(480px 320px at 96% 10%, rgba(124,92,255,.24), transparent 60%),
-      linear-gradient(180deg,var(--bg1),var(--bg2) 60%);
-    padding:0 14px 120px}
-  body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%231B4636' stroke-width='1.6'%3E%3Cpath d='M12 34 H58 V78 H120'/%3E%3Cpath d='M104 12 V52 H70'/%3E%3Cpath d='M20 100 H50 V128'/%3E%3Cpath d='M120 78 V110 H90'/%3E%3Ccircle cx='58' cy='78' r='2.6' fill='%231B4636' stroke='none'/%3E%3Ccircle cx='104' cy='52' r='2.6' fill='%231B4636' stroke='none'/%3E%3Ccircle cx='12' cy='34' r='2.6' fill='%231B4636' stroke='none'/%3E%3Ccircle cx='120' cy='78' r='2.6' fill='%231B4636' stroke='none'/%3E%3Ccircle cx='50' cy='100' r='2.6' fill='%231B4636' stroke='none'/%3E%3Ccircle cx='90' cy='110' r='2.6' fill='%231B4636' stroke='none'/%3E%3C/g%3E%3C/svg%3E") 0 0/140px 140px;-webkit-mask-image:linear-gradient(#000,transparent 55%);mask-image:linear-gradient(#000,transparent 55%)}
-  :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
-  .wrap{position:relative;max-width:720px;margin:0 auto}
-  .app-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 2px 16px}
-  .brand-row{display:flex;align-items:center;gap:12px}
-  .brand-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(155deg,rgba(59,158,255,.28),rgba(124,92,255,.22));border:1px solid var(--glass-border);display:grid;place-items:center;flex-shrink:0;box-shadow:0 0 22px rgba(59,158,255,.35)}
-  .brand-mark svg{width:32px;height:32px}
-  .brand-mark .trace{fill:none;stroke:var(--accent2);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw 1.1s .25s ease forwards}
-  @keyframes draw{to{stroke-dashoffset:0}}
-  .app-head h1{margin:0;font:700 24px/1.15 var(--display);color:#fff}
-  .app-head .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
-  .badge{font-size:12px;color:var(--accent-ink);background:rgba(59,158,255,.14);border:1px solid rgba(59,158,255,.35);border-radius:999px;padding:3px 12px;white-space:nowrap}
-  .scope-pill{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:start;background:var(--glass);border:1px solid var(--glass-border);color:var(--ink);border-radius:16px;padding:11px 16px;font:inherit;font-size:14.5px;cursor:pointer;backdrop-filter:blur(10px)}
-  .scope-pill .lbl{display:block;font-size:12px;color:var(--muted)}
-  .scope-pill b{font-weight:600}
-  .scope-pill svg{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;transition:transform .2s}
-  .scope-open .scope-pill svg{transform:rotate(180deg)}
-  .scope-sheet{display:none;margin-top:10px;background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(14px);border-radius:var(--r-lg);padding:14px;box-shadow:var(--shadow-md)}
-  .scope-open .scope-sheet{display:block}
-  .chips{display:flex;gap:8px;margin-bottom:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
-  .scope-sheet .chips:last-child{margin-bottom:0}
-  .chip{flex:0 0 auto;padding:8px 15px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.04);font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-  .chip:hover{border-color:var(--accent2);color:var(--ink)}
-  .chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#04101F}
-
-  .home-hero{background:linear-gradient(150deg,rgba(59,158,255,.22),rgba(124,92,255,.16));border:1px solid var(--glass-border);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;text-align:center}
-  .home-hero .ring{width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid var(--glass-border);display:grid;place-items:center;box-shadow:0 0 26px rgba(59,158,255,.4)}
-  .home-hero .ring svg{width:34px;height:34px}
-  .home-hero h2{margin:0 0 4px;font:700 18px var(--display);color:#fff}
-  .home-hero p{margin:0;font-size:13px;color:var(--accent-ink)}
-  .section-label{font-size:13px;font-weight:700;color:var(--muted);margin:4px 2px 10px;display:flex;align-items:center;gap:6px}
-  .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-  .quick-tile{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:14px 10px;text-align:center;cursor:pointer;transition:background .15s,transform .1s;backdrop-filter:blur(10px)}
-  .quick-tile:hover{background:var(--glass-strong)}
-  .quick-tile:active{transform:scale(.97)}
-  .quick-tile .ic{width:40px;height:40px;margin:0 auto 8px;border-radius:12px;display:grid;place-items:center}
-  .quick-tile .ic svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .quick-tile span{font-size:12.5px;font-weight:600;color:var(--ink)}
-  .tip-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:14px 16px;display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
-  .tip-card b{display:block;color:var(--ink);font-size:13.5px;margin-bottom:2px}
-
-  .tabs{position:fixed;z-index:20;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 20px),560px);display:flex;gap:2px;margin:0;padding:8px 6px;background:rgba(8,14,34,.78);backdrop-filter:blur(18px);border:1px solid var(--glass-border);border-radius:26px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
-  .tab{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:16px;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;transition:color .18s,background .18s}
-  .tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-  .tab:hover{color:var(--ink)}
-  .tab.active{color:var(--accent2)}
-  .tab .count{position:absolute;top:2px;inset-inline-start:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--accent);color:#04101F;font-size:10px;line-height:16px;font-weight:700;text-align:center}
-  .tab .count:empty{display:none}
-  .tab-home{margin-top:-22px}
-  .tab-home .ic-wrap{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,var(--accent),var(--accent2));box-shadow:0 8px 22px rgba(59,158,255,.55);border:3px solid rgba(8,14,34,.9)}
-  .tab-home svg{width:22px;height:22px;stroke:#04101F}
-  .tab-home.active .ic-wrap{box-shadow:0 8px 26px rgba(56,214,255,.75)}
-  .tab-home .lbl{margin-top:2px}
-
-  .more-sheet-backdrop{display:none;position:fixed;inset:0;z-index:30;background:rgba(3,7,20,.6);backdrop-filter:blur(2px)}
-  .more-sheet-backdrop.open{display:block}
-  .more-sheet{position:fixed;z-index:31;left:50%;bottom:max(88px,calc(env(safe-area-inset-bottom) + 88px));transform:translateX(-50%);width:min(calc(100% - 28px),480px);background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(20px);border-radius:var(--r-lg);padding:10px;box-shadow:var(--shadow-md)}
-  .more-item{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:14px;cursor:pointer;color:var(--ink);font-size:14.5px;font-weight:600}
-  .more-item:hover{background:rgba(255,255,255,.06)}
-  .more-item .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
-  .more-item .ic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  .more-item .count{margin-inline-start:auto;font-size:12px;color:var(--muted);font-weight:500}
-
-  .panel{background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(16px);border-radius:var(--r-lg);padding:16px;margin:16px 0 20px;box-shadow:var(--shadow-md)}
-  @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .panel.panel-active{animation:panelIn .25s ease}
-  details.addform{margin-bottom:14px}
-  details.addform summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04101F;font-weight:700;font-size:14.5px}
-  details.addform summary::-webkit-details-marker{display:none}
-  details.addform summary::before{content:"+";font-size:22px;line-height:1}
-  details.addform[open]{background:rgba(255,255,255,.04);border:1px solid var(--glass-border);border-radius:16px;padding:10px}
-  details.addform[open] summary{background:transparent;color:var(--ink);box-shadow:none}
-  details.addform[open] summary::before{content:"\2212";color:var(--accent2)}
-  .field{margin-top:12px}
-  .field label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:5px}
-  .field input,.field textarea,.field select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(255,255,255,.05);color:var(--ink);transition:border-color .15s,box-shadow .15s}
-  .field input::placeholder,.field textarea::placeholder{color:rgba(234,241,255,.35)}
-  .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px rgba(56,214,255,.22)}
-  .field select option{color:#000}
-  .field textarea{resize:vertical;min-height:72px}
-  .field-row{display:flex;gap:10px}.field-row .field{flex:1;min-width:0}
-  .btn{margin-top:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04101F;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(59,158,255,.35);transition:transform .08s,box-shadow .15s}
-  .btn:hover{box-shadow:0 12px 30px rgba(56,214,255,.5)}.btn:active{transform:scale(.97)}
-  .btn:disabled{opacity:.5;cursor:default;box-shadow:none}
-  .btn.secondary{background:transparent;color:var(--danger);border:1px solid rgba(255,98,112,.45);padding:5px 12px;font-size:12.5px;margin-top:0;border-radius:999px;box-shadow:none}
-  .btn.secondary:hover{background:rgba(255,98,112,.1);box-shadow:none}
-  .list{display:flex;flex-direction:column;gap:12px}
-  .card{background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:var(--r-md);padding:14px 16px;backdrop-filter:blur(8px)}
-  .card.urgent{border-inline-start:4px solid var(--danger)}.card.soon{border-inline-start:4px solid var(--accent)}.card.done{border-inline-start:4px solid var(--done);opacity:.72}
-  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-  .card h3{margin:0 0 6px;font-size:15.5px;font-weight:700;color:#fff}
-  .card .subject{display:inline-block;margin-bottom:8px;font-size:12px;font-weight:600;color:var(--accent-ink);background:rgba(59,158,255,.16);border:1px solid rgba(59,158,255,.3);border-radius:999px;padding:2px 10px}
-  .card p{margin:4px 0;font-size:14px;color:#C7D4EE;white-space:pre-wrap}
-  .card .meta{margin-top:10px;padding-top:9px;border-top:1px solid var(--glass-border);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
-  .empty{text-align:center;padding:32px 10px;color:var(--muted);font-size:14px}
-  .status{text-align:center;padding:20px;color:var(--muted);font-size:13px}.status.error{color:var(--danger)}
-  .qa-toggle{font-size:13px;color:var(--done);cursor:pointer;background:none;border:none;padding:0;font-family:inherit;font-weight:600}
-  .ai-note{font-size:12.5px;color:var(--muted);margin-top:10px}
-  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px;border:1px solid var(--glass-border)}
-  table.plan-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
-  table.plan-table th,table.plan-table td{border-bottom:1px solid var(--glass-border);padding:9px 10px;text-align:right;vertical-align:top}
-  table.plan-table th{background:rgba(255,255,255,.06);font-weight:700;white-space:nowrap;color:#fff}
-  table.plan-table tr:last-child td{border-bottom:0}
-  table.plan-table td.plan-date{white-space:nowrap;font-weight:600;color:#fff}
-  table.plan-table td.plan-hours{text-align:center;font-weight:700;color:var(--accent-ink);white-space:nowrap}
-  table.plan-table .plan-focus{font-weight:700;margin-bottom:4px;color:#fff}
-  table.plan-table ul{margin:0;padding-inline-start:18px}table.plan-table li{font-size:12.5px;color:#C7D4EE;margin:2px 0}
-  table.curric{width:100%;border-collapse:collapse;font-size:13px;border-radius:12px;overflow:hidden}
-  table.curric th,table.curric td{border-bottom:1px solid var(--glass-border);padding:9px 10px;text-align:right}
-  table.curric th{background:rgba(255,255,255,.06);font-weight:600;color:#fff}
-  table.curric td.code{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);white-space:nowrap}
-  .curric-total{margin-top:10px;font-size:13px;color:var(--muted);text-align:left}.curric-total span{color:#fff;font-weight:700}
-  .footer-credit{text-align:center;margin-top:8px;padding-top:14px;font-size:12px;color:rgba(234,241,255,.4)}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.brand-mark .trace{stroke-dashoffset:0}}
-
-/* ===== رفيق الطالب — visual identity v2 ===== */
-:root{
-  --bg1:#020A18;
-  --bg2:#061A38;
-  --bg3:#031126;
-  --glass:rgba(7,31,67,.72);
-  --glass-strong:rgba(8,36,78,.90);
-  --glass-border:rgba(56,214,255,.20);
-  --ink:#F3F8FF;
-  --muted:#8EA8C9;
-  --accent:#159CFF;
-  --accent2:#20D9FF;
-  --accent-ink:#C9EEFF;
-  --done:#38E0A0;
-  --danger:#FF7180;
-  --r-lg:24px;--r-md:17px;--r-sm:12px;
-  --shadow-md:0 22px 55px rgba(0,5,20,.55);
-}
-html{scroll-behavior:smooth}
-body{
-  background:
-    radial-gradient(600px 430px at 50% -12%,rgba(20,156,255,.25),transparent 62%),
-    radial-gradient(520px 420px at 100% 34%,rgba(32,217,255,.10),transparent 65%),
-    radial-gradient(480px 380px at 0 72%,rgba(18,90,180,.13),transparent 65%),
-    linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 58%,var(--bg3) 100%);
-  padding:0 12px 125px;
-}
-body::before{
-  opacity:.72;
-  background-image:
-    linear-gradient(rgba(32,217,255,.055) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(32,217,255,.055) 1px,transparent 1px),
-    radial-gradient(circle at 15% 20%,rgba(32,217,255,.18) 0 1px,transparent 2px),
-    radial-gradient(circle at 82% 35%,rgba(21,156,255,.20) 0 1px,transparent 2px);
-  background-size:46px 46px,46px 46px,180px 180px,220px 220px;
-  -webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.55) 72%,transparent 100%);
-  mask-image:linear-gradient(#000,rgba(0,0,0,.55) 72%,transparent 100%);
-}
-.wrap{max-width:720px}
-.app-head{
-  position:relative;padding:18px 4px 15px;margin-bottom:10px;
-  background:linear-gradient(135deg,rgba(8,39,82,.72),rgba(3,18,43,.45));
-  border:1px solid rgba(32,217,255,.12);border-radius:0 0 24px 24px;
-  box-shadow:0 14px 38px rgba(0,0,0,.18);
-}
-.app-head::after{content:"";position:absolute;inset:auto 12% -1px 12%;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);opacity:.55}
-.brand-row{gap:11px}
-.brand-mark{
-  width:55px;height:55px;border-radius:17px;padding:2px;overflow:hidden;
-  background:linear-gradient(145deg,#19D8FF,#0878EA 65%,#09265C);
-  border:1px solid rgba(255,255,255,.18);box-shadow:0 0 28px rgba(20,171,255,.34),inset 0 0 12px rgba(255,255,255,.12)
-}
-.brand-mark img{width:100%;height:100%;display:block;object-fit:cover;border-radius:15px}
-.app-head h1{font-size:23px;letter-spacing:-.3px}
-.app-head .sub{color:#91B9D9;font-size:12px}
-.badge{color:#D6F6FF;background:rgba(17,160,239,.12);border-color:rgba(32,217,255,.30);box-shadow:inset 0 0 14px rgba(32,217,255,.05)}
-.scope-pill{
-  background:linear-gradient(135deg,rgba(10,42,80,.82),rgba(5,25,54,.78));
-  border-color:rgba(32,217,255,.17);box-shadow:0 12px 30px rgba(0,0,0,.16)
-}
-.scope-pill .lbl{color:#7FA2C5}.scope-pill b{color:#F2FAFF}
-.scope-sheet{background:rgba(5,27,59,.94);border-color:rgba(32,217,255,.18)}
-.chip{background:rgba(255,255,255,.035);border-color:rgba(32,217,255,.13)}
-.chip.active{background:linear-gradient(135deg,#087FEF,#20D9FF);box-shadow:0 7px 18px rgba(20,156,255,.22)}
-.home-hero{
-  position:relative;overflow:hidden;text-align:right;padding:20px 18px 18px;
-  background:linear-gradient(135deg,rgba(6,51,104,.92),rgba(6,26,57,.88));
-  border-color:rgba(32,217,255,.22);box-shadow:0 18px 42px rgba(0,0,0,.24)
-}
-.home-hero::before{content:"";position:absolute;width:180px;height:180px;border-radius:50%;inset:-75px auto auto -70px;background:rgba(32,217,255,.11);filter:blur(4px)}
-.home-hero::after{content:"";position:absolute;width:130px;height:130px;border:1px solid rgba(32,217,255,.12);border-radius:50%;inset:auto -60px -75px auto}
-.home-hero .ring{position:relative;z-index:1;width:76px;height:76px;margin:0 0 12px;border:1px solid rgba(32,217,255,.32);background:#061E42;box-shadow:0 0 32px rgba(20,156,255,.32);overflow:hidden}
-.home-hero .ring img{width:100%;height:100%;object-fit:cover}
-.home-hero h2{position:relative;z-index:1;font-size:20px;margin-bottom:3px}
-.home-hero p{position:relative;z-index:1;color:#A9D9F1;font-size:13px}
-.section-label{color:#91B0CE;margin-top:10px}
-.quick-grid{gap:11px}
-.quick-tile{
-  position:relative;overflow:hidden;min-height:112px;padding:15px 10px;
-  background:linear-gradient(145deg,rgba(7,38,77,.82),rgba(5,26,56,.76));
-  border-color:rgba(32,217,255,.15);box-shadow:0 10px 25px rgba(0,0,0,.14)
-}
-.quick-tile::after{content:"";position:absolute;width:70px;height:70px;border-radius:50%;background:rgba(32,217,255,.07);top:-38px;left:-22px}
-.quick-tile .ic{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#0A8EF3,#20D9FF)!important;box-shadow:0 8px 20px rgba(20,156,255,.22)}
-.quick-tile span{font-size:13px}
-.tip-card{background:linear-gradient(135deg,rgba(7,39,79,.78),rgba(4,24,50,.78));border-color:rgba(32,217,255,.14);color:#9FB8D1}
-.tip-card b{color:#F3F8FF}
-.panel{background:linear-gradient(145deg,rgba(7,34,70,.78),rgba(4,22,48,.82));border-color:rgba(32,217,255,.16);box-shadow:0 18px 45px rgba(0,0,0,.24)}
-.field label{color:#91ABC7}
-.field input,.field textarea,.field select{background:rgba(2,14,31,.52);border-color:rgba(32,217,255,.15);color:#F1F8FF}
-.field input:focus,.field textarea:focus,.field select:focus{border-color:#20D9FF;box-shadow:0 0 0 3px rgba(32,217,255,.13)}
-.btn{background:linear-gradient(135deg,#0789F2,#20D9FF);box-shadow:0 11px 28px rgba(20,156,255,.25)}
-.card{background:linear-gradient(145deg,rgba(8,40,82,.82),rgba(4,24,51,.82));border-color:rgba(32,217,255,.14)}
-.card .subject{color:#BCEAFF;background:rgba(20,156,255,.11);border-color:rgba(32,217,255,.22)}
-.tabs{
-  width:min(calc(100% - 18px),570px);padding:7px 7px 8px;
-  background:rgba(2,14,32,.88);border-color:rgba(32,217,255,.20);box-shadow:0 18px 48px rgba(0,0,0,.60),0 0 28px rgba(0,118,220,.10)
-}
-.tab{color:#7896B5;border-radius:17px}
-.tab:hover{color:#D8F4FF}
-.tab.active{color:#20D9FF;background:rgba(20,156,255,.08)}
-.tab-home{margin-top:-25px}
-.tab-home .ic-wrap{width:49px;height:49px;background:linear-gradient(145deg,#0A8EF3,#20D9FF);box-shadow:0 9px 25px rgba(20,156,255,.38);border-color:rgba(2,14,32,.95)}
-.tab-home.active{background:transparent}
-.more-sheet{background:rgba(4,25,54,.96);border-color:rgba(32,217,255,.20)}
-.more-item:hover{background:rgba(32,217,255,.06)}
-.more-item .ic{background:linear-gradient(145deg,#0A8EF3,#20D9FF)!important}
-.footer-credit{color:rgba(169,210,234,.42)}
-.ai-note{color:#7898B8}
-.status{color:#89A7C4}
-@media(max-width:520px){.app-head{padding-top:15px}.brand-mark{width:50px;height:50px}.app-head h1{font-size:21px}.home-hero{padding:17px}.quick-tile{min-height:104px}}
-
-
-  .progress-dashboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-  .progress-card{background:linear-gradient(145deg,rgba(8,43,87,.88),rgba(4,24,51,.9));border:1px solid rgba(32,217,255,.16);border-radius:17px;padding:13px;cursor:pointer;transition:.18s}
-  .progress-card:hover{transform:translateY(-2px);border-color:rgba(32,217,255,.32)}
-  .progress-card .pc-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.progress-card .pc-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.progress-card .pc-value{font-family:'IBM Plex Mono';font-size:12px;color:#20D9FF}.progress-track{height:7px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}.progress-track span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0789F2,#20D9FF)}.progress-empty{grid-column:1/-1;text-align:center;color:#7898B8;padding:14px;border:1px dashed rgba(32,217,255,.18);border-radius:15px}
-  .study-stats-card{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.study-stat{padding:12px 8px;text-align:center;background:rgba(3,20,42,.55);border:1px solid rgba(32,217,255,.12);border-radius:15px}.study-stat b{display:block;font:700 18px 'IBM Plex Mono';color:#20D9FF}.study-stat span{font-size:10.5px;color:#7898B8}
-  .course-row-clickable{cursor:pointer;transition:.16s}.course-row-clickable:hover{background:rgba(32,217,255,.07)!important}.curric tr.course-row-clickable{cursor:pointer;transition:.16s}.curric tr.course-row-clickable:hover{background:rgba(32,217,255,.07)}.course-open{margin-inline-start:auto;color:#20D9FF;font-size:11px;font-weight:700;opacity:.8}
-  .subject-modal,.quiz-modal{position:fixed;inset:0;z-index:80;display:none}.subject-modal.open,.quiz-modal.open{display:block}.subject-modal-backdrop{position:absolute;inset:0;background:rgba(1,7,18,.72);backdrop-filter:blur(8px)}.subject-modal-card{position:relative;width:min(calc(100% - 26px),620px);max-height:min(86vh,760px);overflow:auto;margin:7vh auto 0;background:linear-gradient(145deg,rgba(6,35,72,.98),rgba(3,18,39,.99));border:1px solid rgba(32,217,255,.2);border-radius:24px;padding:20px;box-shadow:0 25px 80px rgba(0,0,0,.6)}.modal-close{position:absolute;top:10px;inset-inline-end:12px;width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.06);color:#dff8ff;font-size:25px;cursor:pointer}.subject-title{padding-inline-end:40px}.subject-title h2{margin:0 0 3px;font:700 22px var(--display);color:#fff}.subject-title p{margin:0;color:#8eabc6;font-size:12px}.subject-progress{margin:18px 0;padding:15px;border:1px solid rgba(32,217,255,.13);border-radius:17px;background:rgba(2,16,34,.45)}.subject-progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:9px}.subject-progress-head b{color:#20D9FF}.progress-range{width:100%;accent-color:#20D9FF}.subject-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.subject-actions button{border:1px solid rgba(32,217,255,.16);border-radius:13px;padding:12px 8px;background:rgba(32,217,255,.07);color:#e8f8ff;font:inherit;font-weight:700;cursor:pointer}.subject-actions button.primary{background:linear-gradient(135deg,#0789F2,#20D9FF);color:#031321;border:none}.subject-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.subject-links button{border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.045);color:#a9c3dc;border-radius:12px;padding:9px 5px;font:inherit;font-size:11px;cursor:pointer}.quiz-q{padding:14px;border:1px solid rgba(32,217,255,.13);border-radius:16px;margin:10px 0;background:rgba(2,16,34,.45)}.quiz-q h3{font-size:14px;margin:0 0 10px}.quiz-options{display:grid;gap:7px}.quiz-option{display:block;padding:10px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(255,255,255,.035);cursor:pointer;font-size:12.5px}.quiz-option input{margin-inline-end:7px;accent-color:#20D9FF}.quiz-submit{margin-top:10px}.quiz-result{padding:15px;border-radius:16px;background:rgba(32,217,255,.08);border:1px solid rgba(32,217,255,.2);text-align:center}.quiz-result b{font:700 26px 'IBM Plex Mono';color:#20D9FF}.quiz-loading{text-align:center;padding:35px;color:#9bb7d1}.pomodoro-card{margin-top:16px;padding:16px;border-radius:19px;border:1px solid rgba(32,217,255,.15);background:linear-gradient(145deg,rgba(7,39,79,.72),rgba(3,20,43,.72));text-align:center}.pomodoro-head{display:flex;justify-content:space-between;align-items:center;text-align:start}.pomodoro-head b{display:block;font-size:14px}.pomodoro-head span:not(.pomodoro-badge){display:block;color:#7898B8;font-size:10.5px}.pomodoro-badge{padding:4px 9px;border-radius:999px;background:rgba(32,217,255,.1);color:#20D9FF;font-size:10px}.pomodoro-time{font:700 48px/1.15 'IBM Plex Mono';letter-spacing:1px;margin:12px 0 7px;color:#F2FBFF}.pomodoro-progress{height:6px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden}.pomodoro-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0789F2,#20D9FF);transition:width .4s}.pomodoro-actions{display:flex;gap:8px;margin-top:12px}.pomodoro-actions .btn{flex:1}.pomodoro-presets{display:flex;justify-content:center;gap:6px;margin-top:10px;overflow:auto}.pomodoro-presets .chip{font-size:11px;padding:6px 10px}.pomodoro-meta{display:flex;justify-content:space-around;color:#7898B8;font-size:10.5px;margin-top:11px}.pomodoro-meta b{color:#c9eaff}.ai-quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}.ai-quick-actions button{border:1px solid rgba(32,217,255,.13);background:rgba(32,217,255,.06);color:#b8d9ed;border-radius:12px;padding:9px 4px;font:inherit;font-size:10.5px;cursor:pointer}.ai-quick-actions button:hover{background:rgba(32,217,255,.11)}
-  .account-card{margin:0 0 16px;padding:15px;border-radius:18px;border:1px solid rgba(32,217,255,.16);background:linear-gradient(145deg,rgba(7,39,79,.72),rgba(3,20,43,.72));display:flex;align-items:center;justify-content:space-between;gap:12px}.account-info{min-width:0}.account-info b{display:block;font-size:13px;color:#fff}.account-info span{display:block;color:#7898B8;font-size:10.5px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.account-actions{display:flex;gap:7px;flex-shrink:0}.account-actions button{border:1px solid rgba(32,217,255,.18);background:rgba(32,217,255,.07);color:#dff8ff;border-radius:11px;padding:8px 10px;font:inherit;font-size:11px;cursor:pointer}.account-actions .primary{background:linear-gradient(135deg,#0789F2,#20D9FF);color:#031321;border:0}.auth-modal{position:fixed;inset:0;z-index:100;display:none}.auth-modal.open{display:block}.auth-card{position:relative;width:min(calc(100% - 28px),420px);margin:12vh auto 0;background:linear-gradient(145deg,rgba(6,35,72,.99),rgba(3,18,39,.99));border:1px solid rgba(32,217,255,.2);border-radius:22px;padding:20px;box-shadow:0 25px 80px rgba(0,0,0,.6)}.auth-card h2{margin:0 0 5px;font-size:21px}.auth-card p{margin:0 0 15px;color:#8eabc6;font-size:11px}.auth-error{color:#ff8c9a;font-size:11px;margin-top:8px;min-height:16px}.auth-note{color:#7898B8;font-size:10px;margin-top:10px;line-height:1.6}.auth-card .field{margin-bottom:10px}.auth-card .btn{width:100%;margin-top:5px}.auth-divider{display:flex;align-items:center;gap:8px;color:#6685a4;font-size:10px;margin:14px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:rgba(255,255,255,.08);flex:1}.auth-link{border:0;background:none;color:#20D9FF;font:inherit;font-size:11px;cursor:pointer;padding:5px}
-  @media(max-width:520px){.progress-dashboard{grid-template-columns:1fr 1fr}.subject-actions{grid-template-columns:1fr 1fr}.ai-quick-actions{grid-template-columns:1fr 1fr}.ai-quick-actions button:last-child{grid-column:1/-1}.study-stats-card{grid-template-columns:repeat(3,1fr)}}
-
+:root{--g:#115e59;--g2:#167a73;--gold:#c98b27;--bg:#f1f4f3;--card:#fff;--tx:#12302d;--mut:#5b6f6c;--ln:#d9e2e0;--in:#f1f3f2;--ok:#dcf1e6;--okt:#15693f;--bad:#fbe1e4;--badt:#a3202f;--late:#faebcb;--latet:#7a4a07;--exc:#e1e6fa;--exct:#2a3a96}
+html.dark{--bg:#0f1b1a;--card:#172826;--tx:#e6f0ee;--mut:#9ab1ae;--ln:#2a413e;--in:#1f3331}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(135deg,#0d4a46,#167a73);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 18px 16px;border-bottom:4px solid var(--gold)}
+header h1{margin:0 0 4px;font-size:22px}header p{margin:0;opacity:.85;font-size:14px}
+.bar{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:99px;padding:6px 14px;font-size:13px}
+main{padding:14px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:18px;margin-bottom:14px}
+h2{margin:0 0 12px;font-size:19px}h3{margin:0 0 8px;font-size:15px;color:var(--mut);font-weight:600}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 6px}
+input,select,textarea{width:100%;background:var(--in);color:var(--tx);border:1px solid transparent;border-radius:14px;padding:13px;font:inherit;font-size:16px}
+textarea{min-height:110px}
+button{font:inherit;cursor:pointer;border-radius:16px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:11px 16px}
+button.p{background:var(--g);color:#fff;border:0;font-weight:600;padding:13px 20px}
+button.s{padding:7px 12px;font-size:13px}
+button:disabled{opacity:.4}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+.badge{background:var(--in);border-radius:99px;padding:3px 12px;font-size:14px;color:var(--mut)}
+.sess{display:flex;gap:14px;align-items:center;cursor:pointer}
+.date{width:62px;text-align:center;background:#e8eeed;border-top:4px solid var(--gold);border-radius:14px;padding:8px 4px;flex:none;color:#12302d}
+.date b{font-size:26px;display:block}.date span{font-size:11px}
+.tag{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px}
+.st-p{background:var(--ok);color:var(--okt)}.st-a{background:var(--bad);color:var(--badt)}.st-l{background:var(--late);color:var(--latet)}.st-e{background:var(--exc);color:var(--exct)}
+.timer{text-align:center;border:1.5px solid var(--g)}
+.ring{width:280px;height:280px;margin:14px auto;border-radius:50%;display:grid;place-items:center;position:relative}
+.ring div{width:236px;height:236px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr}
+.ctrl{display:flex;gap:12px;justify-content:center;align-items:center;margin:8px 0}
+.ctrl .p{flex:1;max-width:240px;font-size:18px}
+.rd{display:flex;align-items:center;gap:10px;border:1px solid var(--ln);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.rd.cur{background:#fdf4dc;border-color:var(--gold);color:#3b2a06}
+.num{width:34px;height:34px;border-radius:50%;background:var(--in);display:grid;place-items:center;flex:none;color:var(--mut)}
+.grow{flex:1;min-width:0}.mut{color:var(--mut);font-size:13px}
+.ti{font-variant-numeric:tabular-nums;direction:ltr;font-weight:700;min-width:48px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{border-radius:16px;padding:12px 4px;text-align:center}.stat b{display:block;font-size:26px}
+.pct{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin:auto}
+.pct div{width:96px;height:96px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:22px}
+.note{background:#fdf4dc;border:1px solid #ecd28a;border-radius:14px;padding:10px;margin:8px 0;color:#3b2a06}
+.att{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.att button{padding:8px 2px;font-size:13px}
+.att button.on{color:#fff;border:0}.att .on.st-p{background:#1f8a54}.att .on.st-a{background:#c0334a}.att .on.st-l{background:#b97a14}.att .on.st-e{background:#3f52c4}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;border-radius:0;background:none;padding:12px 4px;font-size:13px;color:var(--mut);border-top:3px solid transparent}
+nav button.on{color:var(--g);font-weight:700;border-top-color:var(--gold)}
+nav button i{display:block;font-style:normal;font-size:22px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:6px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#12302d;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;z-index:9;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+.hide{display:none}
+.seg{display:flex;background:#e6eded;border-radius:20px;padding:6px;margin:10px 0}
+.seg button{flex:1;border:0;background:none;border-radius:16px;padding:14px;font-size:17px;color:var(--mut)}
+.seg button.on{background:var(--g);color:#fff;font-weight:700}
+html.dark .seg{background:#1f3331}
+.pill{font:inherit;cursor:pointer}
+.err{color:var(--badt);margin:8px 0}
+#printArea{display:none;color:#000;background:#fff;padding:10px}
+#printArea table{width:100%;border-collapse:collapse}#printArea th,#printArea td{border:1px solid #999;padding:6px 8px;text-align:right}
+@media print{nav,header .bar,.toast,button,.seg{display:none!important}body{background:#fff;padding:0}
+body.printing main,body.printing header{display:none!important}body.printing #printArea{display:block}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="app-head">
-    <div class="brand-row">
-      <div class="brand-mark"><img src="icon-512.png" alt="رفيق الطالب"></div>
-      <div><h1>رفيق الطالب</h1><div class="sub">كلية تكنولوجيا المعلومات</div></div>
-    </div>
-    <span class="badge" id="totalBadge">٠ مساهمة</span>
+<header>
+  <h1 id="hCourse">دورة أحكام تأهيل السند</h1>
+  <p id="hTeacher"></p>
+  <div class="bar">
+    <span class="pill" id="net">…</span>
+    <span class="pill" id="syncSt"></span>
+    <span style="flex:1"></span>
+    <button class="pill" id="themeBtn" onclick="toggleTheme()">☀</button>
+    <button class="pill" id="exitBtn" onclick="logout()" style="display:none">خروج ⎋</button>
   </div>
-  <div id="scopeWrap">
-  <button class="scope-pill" type="button" onclick="toggleScope()"><span><span class="lbl">نطاقك الحالي</span><b id="scopeLabel">عام لكل التخصصات</b></span><svg viewBox="0 0 20 20"><path d="M5 8l5 5 5-5"/></svg></button>
-  <div class="scope-sheet">
-  <div class="chips" id="trackSwitcher"></div>
-  <div class="chips" id="yearSwitcher" style="display:none"></div>
-  <div class="chips" id="semesterSwitcher" style="display:none">
-    <button class="chip sem-chip active" data-sem="1">الفصل الأول</button>
-    <button class="chip sem-chip" data-sem="2">الفصل الثاني</button>
-  </div>
-  <div class="chips" id="planVersionSwitcher" style="display:none">
-    <button class="chip plan-chip active" data-plan="current">الخطة الحالية</button>
-    <button class="chip plan-chip" data-plan="legacy">خطتي القديمة</button>
-  </div>
-
-  </div></div>
-  <div class="more-sheet-backdrop" id="moreBackdrop" onclick="toggleMoreSheet(false)"></div>
-  <div class="more-sheet" id="moreSheet" style="display:none">
-    <div class="more-item" onclick="openMoreItem('summaries')"><span class="ic" style="background:linear-gradient(135deg,#3B9EFF,#38D6FF)"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="5.3" y1="5.5" x2="10.7" y2="5.5"/><line x1="5.3" y1="8" x2="10.7" y2="8"/><line x1="5.3" y1="10.5" x2="8.5" y2="10.5"/></svg></span>الملخصات<span class="count" id="cnt-summaries">(٠)</span></div>
-    <div class="more-item" onclick="openMoreItem('deadlines')"><span class="ic" style="background:linear-gradient(135deg,#7C5CFF,#3B9EFF)"><svg viewBox="0 0 16 16"><rect x="2.3" y="3" width="11.4" height="10.5" rx="1"/><line x1="2.3" y1="6" x2="13.7" y2="6"/><line x1="5" y1="1.3" x2="5" y2="4"/><line x1="11" y1="1.3" x2="11" y2="4"/></svg></span>المواعيد<span class="count" id="cnt-deadlines">(٠)</span></div>
-    <div class="more-item" onclick="openMoreItem('questions')"><span class="ic" style="background:linear-gradient(135deg,#2ED47A,#38D6FF)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M6.1 6.2c0-1.1.9-2 2-2 1 0 1.8.7 1.8 1.7 0 1.4-1.9 1.3-1.9 3"/><circle cx="8" cy="11.2" r=".3" fill="currentColor" stroke="none"/></svg></span>الأسئلة<span class="count" id="cnt-questions">(٠)</span></div>
-  </div>
-  <div class="tabs">
-    <div class="tab" data-tab="more" data-group="summaries,deadlines,questions" onclick="toggleMoreSheet()"><svg viewBox="0 0 16 16"><circle cx="3" cy="8" r="1.3"/><circle cx="8" cy="8" r="1.3"/><circle cx="13" cy="8" r="1.3"/></svg><span class="lbl">المزيد</span></div>
-    <div class="tab" data-tab="curriculum"><svg viewBox="0 0 16 16"><path d="M2.3 3.3c1.6-1 4-1 5.5 0v9.3c-1.5-1-3.9-1-5.5 0z"/><path d="M13.7 3.3c-1.6-1-4-1-5.5 0v9.3c1.5-1 3.9-1 5.5 0z"/></svg><span class="lbl">المواد</span></div>
-    <div class="tab tab-home active" data-tab="home"><span class="ic-wrap"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg></span><span class="lbl">الرئيسية</span></div>
-    <div class="tab" data-tab="plan"><svg viewBox="0 0 16 16"><circle cx="8" cy="8.6" r="5.7"/><path d="M8 5.2v3.4l2.6 1.5"/><path d="M5.8 1.3h4.4"/></svg><span class="lbl">المذاكرة</span></div>
-    <div class="tab" data-tab="ai"><svg viewBox="0 0 16 16"><path d="M8 1.3l1.15 3.95L13 6.4 9.15 7.75 8 11.7 6.85 7.75 3 6.4l3.85-1.15z"/></svg><span class="lbl">المساعد</span></div>
-  </div>
-
-  <datalist id="courseOptions"></datalist>
-
-  <div class="panel panel-active" data-panel="home">
-    <div class="home-hero">
-      <div class="ring"><img src="icon-512.png" alt="رفيق الطالب"></div>
-      <h2 id="homeGreeting">أهلاً فيك 👋</h2>
-      <p>خطوة صغيرة كل يوم بتصنع فرق كبير بآخر الفصل</p>
-    </div>
-    <div class="account-card" id="accountCard"><div class="account-info"><b id="accountTitle">حساب الطالب</b><span id="accountEmail">سجّل دخولك لحفظ تقدمك على أي جهاز</span></div><div class="account-actions"><button class="primary" id="accountBtn" onclick="openAuthModal()">تسجيل الدخول</button></div></div>
-    <div class="section-label">تقدمك الدراسي 📊</div>
-    <div class="progress-dashboard" id="progressDashboard"></div>
-    <div class="section-label">مذاكرتك هذا الأسبوع ⏱️</div>
-    <div class="study-stats-card" id="studyStatsCard"></div>
-    <div class="section-label">أدوات سريعة ⚡</div>
-    <div class="quick-grid">
-      <div class="quick-tile" onclick="switchTab('summaries')"><div class="ic" style="background:linear-gradient(135deg,#3B9EFF,#38D6FF)"><svg viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" rx="1"/><line x1="5.3" y1="5.5" x2="10.7" y2="5.5"/><line x1="5.3" y1="8" x2="10.7" y2="8"/></svg></div><span>مكتبة الملخصات</span></div>
-      <div class="quick-tile" onclick="switchTab('deadlines')"><div class="ic" style="background:linear-gradient(135deg,#7C5CFF,#3B9EFF)"><svg viewBox="0 0 16 16"><rect x="2.3" y="3" width="11.4" height="10.5" rx="1"/><line x1="2.3" y1="6" x2="13.7" y2="6"/></svg></div><span>المواعيد</span></div>
-      <div class="quick-tile" onclick="switchTab('questions')"><div class="ic" style="background:linear-gradient(135deg,#2ED47A,#38D6FF)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3"/><path d="M6.1 6.2c0-1.1.9-2 2-2 1 0 1.8.7 1.8 1.7 0 1.4-1.9 1.3-1.9 3"/></svg></div><span>الأسئلة</span></div>
-      <div class="quick-tile" onclick="switchTab('plan')"><div class="ic" style="background:linear-gradient(135deg,#FFB13B,#FF6270)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8.6" r="5.7"/><path d="M8 5.2v3.4l2.6 1.5"/></svg></div><span>خطة المذاكرة</span></div>
-      <div class="quick-tile" onclick="switchTab('curriculum')"><div class="ic"><svg viewBox="0 0 16 16"><path d="M2.5 3.2c1.8-.9 3.7-.7 5.5.4v9c-1.8-1.1-3.7-1.3-5.5-.4z"/><path d="M13.5 3.2c-1.8-.9-3.7-.7-5.5.4v9c1.8-1.1 3.7-1.3 5.5-.4z"/></svg></div><span>موادك الدراسية</span></div>
-      <div class="quick-tile" onclick="startQuickQuiz()"><div class="ic"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M6.1 6.1a2 2 0 1 1 3.5 1.3c-.8.7-1.6.9-1.6 2"/><circle cx="8" cy="11.8" r=".4" fill="currentColor" stroke="none"/></svg></div><span>اختبار سريع</span></div>
-    </div>
-    <div class="section-label">نصيحة اليوم 💡</div>
-    <div class="tip-card"><div id="tipOfDay">لا تؤجل اللي تقدر تعمله اليوم إلى بكرا.</div></div>
-  </div>
-
-  <div class="auth-modal" id="authModal" aria-hidden="true"><div class="subject-modal-backdrop" onclick="closeAuthModal()"></div><div class="auth-card" role="dialog" aria-modal="true"><button class="modal-close" onclick="closeAuthModal()" aria-label="إغلاق">×</button><h2 id="authTitle">حساب الطالب 🔐</h2><p id="authSubtitle">أنشئ حسابًا لتحفظ تقدمك وساعات مذاكرتك في Firebase.</p><div class="field"><label>البريد الإلكتروني</label><input id="authEmail" type="email" placeholder="student@example.com" autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input id="authPassword" type="password" placeholder="6 أحرف على الأقل" autocomplete="current-password"></div><button class="btn" id="authSubmit" onclick="submitAuth()">تسجيل الدخول</button><div class="auth-error" id="authError"></div><div class="auth-divider">أو</div><button class="auth-link" id="authModeToggle" onclick="toggleAuthMode()">ليس لديك حساب؟ إنشاء حساب جديد</button><div class="auth-note">تقدم المواد وسجل جلسات المذاكرة مرتبطان بحسابك، وليس بالجهاز فقط.</div></div></div>
-
-  <div class="subject-modal" id="subjectModal" aria-hidden="true">
-    <div class="subject-modal-backdrop" onclick="closeSubjectModal()"></div>
-    <div class="subject-modal-card" role="dialog" aria-modal="true">
-      <button class="modal-close" onclick="closeSubjectModal()" aria-label="إغلاق">×</button>
-      <div id="subjectModalContent"></div>
-    </div>
-  </div>
-
-  <div class="quiz-modal" id="quizModal" aria-hidden="true">
-    <div class="subject-modal-backdrop" onclick="closeQuiz()"></div>
-    <div class="subject-modal-card quiz-card-modal" role="dialog" aria-modal="true">
-      <button class="modal-close" onclick="closeQuiz()" aria-label="إغلاق">×</button>
-      <div id="quizContent"></div>
-    </div>
-  </div>
-
-  <div class="panel" data-panel="summaries" style="display:none">
-    <details class="addform">
-      <summary>أضف ملخص أو مرجع لمادة</summary>
-      <div class="field"><label>اسمك (اختياري)</label><input id="s-name" placeholder="مثلاً: خالد"></div>
-      <div class="field-row">
-        <div class="field"><label>المادة</label><input id="s-subject" list="courseOptions" placeholder="مثلاً: هياكل بيانات"></div>
-        <div class="field"><label>العنوان</label><input id="s-title" placeholder="مثلاً: ملخص الفصل الثالث"></div>
-      </div>
-      <div class="field-row" id="s-scope-override">
-        <div class="field"><label>هاي المادة إلك بأي سنة؟</label><select id="s-year"></select></div>
-        <div class="field"><label>وبأي فصل؟</label><select id="s-sem"><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option></select></div>
-      </div>
-      <div class="ai-note">مادتك قديمة ومش بالاقتراحات؟ اكتب اسمها عادي، رح تنحفظ بدون مشكلة.</div>
-      <div class="field"><label>المحتوى أو رابط</label><textarea id="s-content" placeholder="اكتب الملخص هون أو الصق رابط الملف"></textarea></div>
-      <div class="field"><label>رابط فيديو المحاضرة (يوتيوب) — اختياري</label><input id="s-video" placeholder="https://youtube.com/..."></div>
-      <div class="ai-note">محاضرتك على يوتيوب؟ افتح الفيديو ← ⋮ تحت الفيديو ← "عرض النص المكتوب" ← انسخ النص والصقه بخانة المحتوى فوق، والمساعد الذكي بتبويب "المساعد الذكي" يقدر يلخصه إلك مباشرة.</div>
-      <button class="btn" onclick="addSummary(this)">نشر الملخص</button>
-    </details>
-    <div class="status" id="status-summaries">جاري تحميل البيانات المشتركة...</div>
-    <div class="list" id="list-summaries"></div>
-  </div>
-
-  <div class="panel" data-panel="deadlines" style="display:none">
-    <details class="addform">
-      <summary>أضف موعد تسليم أو امتحان</summary>
-      <div class="field"><label>اسمك (اختياري)</label><input id="d-name" placeholder="مثلاً: خالد"></div>
-      <div class="field-row">
-        <div class="field"><label>المادة</label><input id="d-subject" list="courseOptions" placeholder="مثلاً: برمجة كائنية"></div>
-        <div class="field"><label>النوع</label>
-          <select id="d-type">
-            <option value="واجب">واجب</option>
-            <option value="امتحان">امتحان</option>
-            <option value="مشروع">مشروع</option>
-          </select>
-        </div>
-      </div>
-      <div class="field-row">
-        <div class="field"><label>العنوان</label><input id="d-title" placeholder="مثلاً: واجب رقم ٤"></div>
-        <div class="field"><label>التاريخ</label><input type="date" id="d-date"></div>
-      </div>
-      <div class="field-row" id="d-scope-override">
-        <div class="field"><label>هاي المادة إلك بأي سنة؟</label><select id="d-year"></select></div>
-        <div class="field"><label>وبأي فصل؟</label><select id="d-sem"><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option></select></div>
-      </div>
-      <div class="ai-note">مادتك قديمة ومش بالاقتراحات؟ اكتب اسمها عادي، رح تنحفظ بدون مشكلة.</div>
-      <div class="field"><label>ملاحظات (اختياري)</label><textarea id="d-notes" placeholder="تفاصيل إضافية"></textarea></div>
-      <button class="btn" onclick="addDeadline(this)">إضافة الموعد</button>
-    </details>
-    <div class="status" id="status-deadlines">جاري تحميل البيانات المشتركة...</div>
-    <div class="list" id="list-deadlines"></div>
-  </div>
-
-  <div class="panel" data-panel="questions" style="display:none">
-    <details class="addform">
-      <summary>اسأل سؤال</summary>
-      <div class="field"><label>اسمك (اختياري)</label><input id="q-name" placeholder="مثلاً: خالد"></div>
-      <div class="field"><label>المادة</label><input id="q-subject" list="courseOptions" placeholder="مثلاً: قواعد بيانات"></div>
-      <div class="field-row" id="q-scope-override">
-        <div class="field"><label>هاي المادة إلك بأي سنة؟</label><select id="q-year"></select></div>
-        <div class="field"><label>وبأي فصل؟</label><select id="q-sem"><option value="1">الفصل الأول</option><option value="2">الفصل الثاني</option></select></div>
-      </div>
-      <div class="ai-note">مادتك قديمة ومش بالاقتراحات؟ اكتب اسمها عادي، رح تنحفظ بدون مشكلة.</div>
-      <div class="field"><label>السؤال</label><textarea id="q-question" placeholder="اكتب سؤالك هون"></textarea></div>
-      <button class="btn" onclick="addQuestion(this)">نشر السؤال</button>
-    </details>
-    <div class="status" id="status-questions">جاري تحميل البيانات المشتركة...</div>
-    <div class="list" id="list-questions"></div>
-  </div>
-
-  <div class="panel" data-panel="curriculum" style="display:none">
-    <div id="curric-body"></div>
-  </div>
-
-  <div class="panel" data-panel="plan" style="display:none">
-    <div class="field"><label>المادة</label><input id="p-subject" list="courseOptions" placeholder="مثلاً: قواعد بيانات"></div>
-    <div class="field-row">
-      <div class="field"><label>نوع الاختبار</label>
-        <select id="p-type">
-          <option value="نصفي">نصفي</option>
-          <option value="نهائي">نهائي</option>
-        </select>
-      </div>
-      <div class="field"><label>تاريخ الاختبار</label><input type="date" id="p-date"></div>
-    </div>
-    <div class="field"><label>المواضيع المطلوب مذاكرتها (اختياري إذا رفقت الكتاب)</label><textarea id="p-topics" placeholder="اكتب الفصول أو المواضيع، وحدة بكل سطر إذا بتقدر"></textarea></div>
-    <div class="ai-note">محاضراتك على يوتيوب؟ من كل فيديو: ⋮ ← "عرض النص المكتوب" ← انسخ والصق هون (تقدر تحط نصوص أكتر من محاضرة مع بعض)، ورح يستخدمها المساعد بترتيب الخطة.</div>
-    <div class="field">
-      <label>ارفق صور المحاضرة أو الكتاب/السلايدات (PDF أو صور) — تقدر تختار أكتر من ملف</label>
-      <input type="file" id="p-file" accept="application/pdf,image/png,image/jpeg" multiple>
-      <div class="ai-note" id="p-file-note"></div>
-    </div>
-    <div class="field"><label>كم ساعة تقدر تذاكر هالمادة يومياً؟</label><input type="number" id="p-hours" min="0.5" step="0.5" value="1.5"></div>
-    <button class="btn" onclick="buildStudyPlan()">رتب خطة المذاكرة</button>
-    <div class="ai-note">بترتبلك المواضيع على الأيام المتبقية لحد الاختبار، وبتخلي آخر يوم أو يومين للمراجعة.</div>
-    <div class="status" id="plan-status" style="display:none"></div>
-    <div id="plan-result" style="display:none; margin-top:14px;">
-      <div class="card" id="plan-result-card"></div>
-      <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-        <button class="btn secondary" style="color:var(--done); border-color:var(--done);" onclick="savePlanAsSummary()">احفظ الخطة كملخص لسنتك</button>
-        <button class="btn secondary" onclick="addExamAsDeadline()">أضف الاختبار كموعد</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="panel" data-panel="ai" style="display:none">
-    <div class="field">
-      <label>شو بدك تعمل؟</label>
-      <select id="ai-action">
-        <option value="summarize">لخصلي هاد المحتوى</option>
-        <option value="questions">ولّد أسئلة مراجعة</option>
-        <option value="explain">اشرحلي المفهوم</option>
-        <option value="help">ساعدني أفهم الواجب</option>
-      </select>
-    </div>
-    <div class="field"><label>المادة (اختياري)</label><input id="ai-subject" list="courseOptions" placeholder="مثلاً: شبكات حاسوب"></div>
-    <div class="field"><label>الصق المحتوى أو اكتب سؤالك (اختياري إذا رفقت صور)</label><textarea id="ai-input" style="min-height:120px" placeholder="الصق نص المحاضرة، أو اكتب سؤال الواجب اللي عالق فيه"></textarea></div>
-    <div class="ai-note">محاضرتك فيديو على يوتيوب؟ ما بقدر أفتح الرابط مباشرة، بس تحت الفيديو اضغط ⋮ ← "عرض النص المكتوب" ← انسخ كل النص والصقه فوق، وبلخصه إلك أو أسوي منه أسئلة مراجعة.</div>
-    <div class="field">
-      <label>أو ارفق صور المحاضرة المصورة (تقدر تختار أكتر من صورة)</label>
-      <input type="file" id="ai-file" accept="application/pdf,image/png,image/jpeg" multiple>
-      <div class="ai-note" id="ai-file-note"></div>
-    </div>
-    <button class="btn" onclick="askAI()">اسأل المساعد</button>
-    <div class="ai-quick-actions">
-      <button onclick="quickAI('اشرح لي هذا الموضوع كأنك مدرس خصوصي، ثم اسألني 3 أسئلة قصيرة للتأكد أني فهمت.')">👨‍🏫 مدرس خصوصي</button>
-      <button onclick="quickAI('حوّل هذا المحتوى إلى مراجعة ذكية: أهم النقاط ثم 5 أسئلة اختيار من متعدد بدون إظهار الإجابات أولاً.')">🧠 مراجعة ذكية</button>
-      <button onclick="quickAI('اختبرني في هذا الموضوع سؤالاً سؤالاً، وانتظر إجابتي قبل السؤال التالي، وصحح لي باختصار.')">🎯 اختبرني</button>
-    </div>
-    <div class="ai-note">المساعد بيشرح ويرشدك لطريقة الحل، ومش بيعمل الواجب مكانك.</div>
-    <div class="status" id="ai-status" style="display:none"></div>
-    <div id="ai-result" style="display:none; margin-top:14px;">
-      <div class="card" id="ai-result-card"></div>
-      <button class="btn secondary" style="color:var(--done); border-color:var(--done); margin-top:8px;" onclick="saveAIResultAsSummary()">احفظ النتيجة كملخص لسنتك</button>
-    </div>
-  </div>
-
-  <div class="footer-credit">By Mohammed Hosam Ashour</div>
-
-</div>
+</header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast"></div>
 
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyCDgKHuAHoeCfjn1JIdBvLC8FBRapuCW80",
-  authDomain: "rafiq-altaleb.firebaseapp.com",
-  projectId: "rafiq-altaleb",
-  storageBucket: "rafiq-altaleb.firebasestorage.app",
-  messagingSenderId: "910057316243",
-  appId: "1:910057316243:web:606b3481b325958d6d1266",
-  measurementId: "G-L4THHWEQ4V"
-};
-firebase.initializeApp(firebaseConfig);
-const db = firebase.firestore();
-const auth = firebase.auth();
-let currentUser = null;
-let progressSyncTimer = null;
-let studySyncTimer = null;
-let remoteProgressLoaded = false;
-
-// حط مفتاح API الخاص فيك من Google AI Studio هون (مجاني تماماً بدون بطاقة، من aistudio.google.com)
-// تنبيه: أي حد يفتح كود هاد الملف يقدر يشوف المفتاح ويستخدمه — خيار مقصود اخترناه للبساطة.
-const GEMINI_API_KEY = "AQ.Ab8RN6JED-6pvx123Hzq1p_KAOMqkCs7_7ZHFLmbgYsVYVtWyA";
-const GEMINI_MODEL = "gemini-3.5-flash-lite";
-
-const CURRICULA = {"cs":{"dept":"علم الحاسوب","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"CSCI 1102","name":"مهارات حاسوبية","type":"متطلب كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"تخصص"},{"code":"CSCI 1304","name":"برمجة (1)","type":"تخصص"},{"code":"WDMM 1305","name":"تجربة المستخدم","type":"متطلب كلية"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"تخصص"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"تخصص"}],"total_hours":"15"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"تخصص"},{"code":"CSCI 1306","name":"برمجة (2)","type":"تخصص"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"SDEV 1101","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"SDEV 1301","name":"برمجة ويب (1)","type":"تخصص"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"}],"total_hours":"15"},"2-1":{"year":"2","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2315","name":"الذكاء الاصطناعي","type":"تخصص"},{"code":"CSCI 2313","name":"هندسة البرمجيات","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"}],"total_hours":"16"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2122","name":"البرمجة وتحليل البيانات عملي","type":"تخصص"},{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"CSCI 2317","name":"عمارة الكمبيوتر","type":"تخصص"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"CSCI 2322","name":"البرمجة وتحليل البيانات","type":"تخصص"}],"total_hours":"15"},"3-1":{"year":"3","semester":"1","courses":[{"code":"CSCI 3106","name":"نظم التشغيل - عملي","type":"تخصص"},{"code":"CSCI 3304","name":"نظرية الأوتوماتا","type":"تخصص"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"},{"code":"CSCI 3426","name":"تعليم الآلة","type":"تخصص"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"}],"total_hours":"15"},"3-2":{"year":"3","semester":"2","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"متطلب كلية"},{"code":"CSCI 3324","name":"التعلم العميق","type":"تخصص"},{"code":"CSCI 3327","name":"الأمن السيبراني","type":"تخصص"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"}],"total_hours":"17"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"متطلب كلية"},{"code":"CSCI 4302","name":"رسومات الحاسب","type":"تخصص"},{"code":"SICT 4308","name":"عمليات تعلم الآلة السحابية","type":"تخصص"},{"code":"OPTI 4214","name":"متطلب جامعة اختياري (1)","type":"متطلب جامعة"},{"code":"OPTI 4311","name":"متطلب تخصص اختياري (1)","type":"تخصص"},{"code":"CSCI 4306","name":"تصميم المترجمات","type":"تخصص"}],"total_hours":"15"},"4-2":{"year":"4","semester":"2","courses":[{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"OPTI 4212","name":"متطلب جامعة اختياري (2)","type":"متطلب جامعة"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"متطلب كلية"},{"code":"OPTI 4310","name":"متطلب تخصص اختياري (3)","type":"تخصص"},{"code":"OPTI 4309","name":"متطلب تخصص اختياري (2)","type":"تخصص"}],"total_hours":"12"}}},"sdev":{"dept":"تطوير البرمجيات","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"CSCI 1102","name":"مهارات حاسوبية","type":"متطلب كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"متطلب كلية"},{"code":"CSCI 1304","name":"برمجة (1)","type":"متطلب كلية"},{"code":"WDMM 1305","name":"تجربة المستخدم","type":"متطلب كلية"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"تخصص"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"تخصص"}],"total_hours":"15"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"تخصص"},{"code":"CSCI 1306","name":"برمجة (2)","type":"تخصص"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"SDEV 1101","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"SDEV 1301","name":"برمجة ويب (1)","type":"تخصص"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"}],"total_hours":"15"},"2-1":{"year":"2","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"CSCI 2315","name":"الذكاء الاصطناعي","type":"تخصص"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"SDEV 2303","name":"هندسة المتطلبات","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2122","name":"البرمجة وتحليل البيانات عملي","type":"تخصص"},{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"CSCI 2322","name":"البرمجة وتحليل البيانات","type":"تخصص"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"},{"code":"SDEV 2307","name":"تصميم وعمارة البرمجيات","type":"تخصص"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"}],"total_hours":"15"},"3-1":{"year":"3","semester":"1","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"},{"code":"SDEV 3308","name":"أطر تطوير البرمجيات","type":"تخصص"},{"code":"OPTI 3210","name":"متطلب جامعة اختياري (1)","type":"متطلب جامعة"},{"code":"SDEV 3301","name":"تطوير البرمجيات بمساعدة الذكاء الاصطناعي","type":"تخصص"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"متطلب كلية"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"},{"code":"SDEV 3305","name":"فحص البرمجيات وتأكيد الجودة","type":"تخصص"},{"code":"SDEV 3309","name":"منهجيات تطوير البرمجيات","type":"تخصص"},{"code":"OPTI 4212","name":"متطلب جامعة اختياري (2)","type":"متطلب جامعة"}],"total_hours":"16"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"متطلب كلية"},{"code":"OPTI 3301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"SICT 4313","name":"أنظمة موزعة وسحابية","type":"تخصص"},{"code":"SDEV 4305","name":"إدارة مشاريع البرمجيات","type":"تخصص"},{"code":"SDEV 4303","name":"أمن البرمجيات","type":"تخصص"}],"total_hours":"13"},"4-2":{"year":"4","semester":"2","courses":[{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"متطلب كلية"},{"code":"SDEV 4304","name":"هندسة برمجيات متقدمة","type":"تخصص"},{"code":"OPTI 4303","name":"متطلب اختياري (3)","type":"تخصص"}],"total_hours":"13"}}},"multimedia":{"dept":"تكنولوجيا الوسائط المتعددة وتطوير الويب","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"WDMM 1101","name":"مقدمة للحاسوب والانترنت (عملي)","type":"تخصص"},{"code":"WDMM 1403","name":"تكنولوجيا الوسائط المتعددة وتأليفها","type":"تخصص"},{"code":"WDMM 1301","name":"مقدمة للحاسوب والإنترنت","type":"تخصص"},{"code":"WDMM 1402","name":"برمجة الوسائط (1)","type":"تخصص"},{"code":"WDMM 1102","name":"رسم هندسي","type":"تخصص"}],"total_hours":"16"},"1-2":{"year":"1","semester":"2","courses":[{"code":"HADT 1202","name":"دراسات في السيرة","type":"متطلب جامعة"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"WDMM 1407","name":"أساسيات التصميم وتجربة المستخدم","type":"تخصص"},{"code":"WDMM 1202","name":"تصميم وإخراج المطبوعات","type":"تخصص"},{"code":"WDMM 1405","name":"برمجة الوسائط (2)","type":"تخصص"},{"code":"WDMM 1103","name":"الرسم الحر","type":"تخصص"}],"total_hours":"16"},"2-1":{"year":"2","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"WDMM 2304","name":"تحرير الصوت والصورة الرقمية","type":"تخصص"},{"code":"WDMM 2413","name":"التمثيل المرئي للبيانات","type":"تخصص"},{"code":"WDMM 2410","name":"قواعد بيانات الوسائط المتعددة والويب","type":"تخصص"},{"code":"WDMM 2401","name":"تطوير الويب (1)","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"متطلب جامعة"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"WDMM 2408","name":"تقنيات إنتاج الوسائط الرقمية","type":"تخصص"},{"code":"WDMM 2307","name":"أنظمة إدارة المحتوى","type":"تخصص"},{"code":"WDMM 2403","name":"تطوير الويب (2)","type":"تخصص"},{"code":"WDMM 2302","name":"الرياضيات للوسائط المتعددة","type":"متطلب كلية"}],"total_hours":"17"},"3-1":{"year":"3","semester":"1","courses":[{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"متطلب جامعة"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"WDMM 3409","name":"التأثير والتركيب المرئي","type":"تخصص"},{"code":"WDMM 3314","name":"هندسة الوسائط والويب","type":"تخصص"},{"code":"WDMM 3407","name":"تجسيد النماذج ثلاثية الأبعاد","type":"تخصص"},{"code":"WDMM 3302","name":"إدارة الأعمال والتجارة الإلكترونية","type":"تخصص"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"متطلب جامعة"},{"code":"OPTI 3301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"WDMM 3411","name":"الرسوم المتحركة","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"WDMM 3406","name":"تحريك المجسمات ثلاثية الأبعاد","type":"تخصص"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"}],"total_hours":"17"},"4-1":{"year":"4","semester":"1","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 4108","name":"بحث تخرج","type":"متطلب كلية"},{"code":"WDMM 4403","name":"أمن الويب","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"متطلب جامعة"},{"code":"WDMM 4305","name":"برمجة الألعاب الإلكترونية","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"}],"total_hours":"16"},"4-2":{"year":"4","semester":"2","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"متطلب جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"WDMM 4306","name":"تطبيقات الهواتف الذكية","type":"تخصص"},{"code":"OPTI 4303","name":"متطلب اختياري (3)","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"متطلب جامعة"}],"total_hours":"14"}}},"itsys":{"dept":"تكنولوجيا المعلومات","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"CSCI 1103","name":"مقدمة في الحوسبة - عملي","type":"متطلب كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"متطلب كلية"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"CSCI 1304","name":"برمجة (1)","type":"متطلب كلية"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"متطلب كلية"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"CSCI 1303","name":"مقدمة في الحوسبة","type":"متطلب كلية"}],"total_hours":"16"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"متطلب كلية"},{"code":"CSCI 1306","name":"برمجة (2)","type":"متطلب كلية"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"HADT 1202","name":"دراسات في السيرة","type":"متطلب جامعة"},{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"متطلب جامعة"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"متطلب كلية"}],"total_hours":"17"},"2-1":{"year":"2","semester":"1","courses":[{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"},{"code":"SDEV 2305","name":"برمجة ويب (1)","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"متطلب جامعة"},{"code":"SDEV 2105","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"CSCI 2313","name":"هندسة البرمجيات","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2108","name":"برمجة (3) - عملي","type":"تخصص"},{"code":"CSCI 2110","name":"عمارة الكمبيوتر ولغة التجميع - عملي","type":"تخصص"},{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"CSCI 2308","name":"برمجة (3)","type":"تخصص"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"متطلب جامعة"},{"code":"CSCI 2310","name":"عمارة الكمبيوتر ولغة التجميع","type":"تخصص"}],"total_hours":"17"},"3-1":{"year":"3","semester":"1","courses":[{"code":"CSCI 3106","name":"نظم التشغيل - عملي","type":"تخصص"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"},{"code":"CSCI 3310","name":"الرياضيات والحوسبة","type":"تخصص"},{"code":"SICT 3306","name":"أنظمة المعلومات","type":"تخصص"},{"code":"CSCI 3320","name":"علم البيانات","type":"تخصص"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"WDMM 2307","name":"أنظمة إدارة المحتوى","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"SICT 3321","name":"أمن المعلومات","type":"تخصص"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"}],"total_hours":"16"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"تخصص"},{"code":"OPTI 3301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"متطلب جامعة"},{"code":"WDMM 3302","name":"إدارة الأعمال والتجارة الإلكترونية","type":"تخصص"},{"code":"SICT 4312","name":"حوسبة الهواتف المتنقلة","type":"تخصص"},{"code":"SICT 4313","name":"أنظمة موزعة وسحابية","type":"تخصص"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"}],"total_hours":"16"},"4-2":{"year":"4","semester":"2","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"متطلب جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"SICT 4338","name":"الأنظمة الذكية ودعم القرار","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"متطلب جامعة"}],"total_hours":"14"}}},"webcomp":{"dept":"حوسبة الويب","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"CSCI 1103","name":"مقدمة في الحوسبة - عملي","type":"متطلب كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"متطلب كلية"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"CSCI 1304","name":"برمجة (1)","type":"متطلب كلية"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"متطلب كلية"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"CSCI 1303","name":"مقدمة في الحوسبة","type":"متطلب كلية"}],"total_hours":"16"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"متطلب كلية"},{"code":"CSCI 1306","name":"برمجة (2)","type":"متطلب كلية"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"HADT 1202","name":"دراسات في السيرة","type":"متطلب جامعة"},{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"متطلب جامعة"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"متطلب كلية"}],"total_hours":"17"},"2-1":{"year":"2","semester":"1","courses":[{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"},{"code":"SDEV 2305","name":"برمجة ويب (1)","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"متطلب جامعة"},{"code":"SDEV 2105","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"CSCI 2313","name":"هندسة البرمجيات","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"},{"code":"WEBC 2301","name":"تجربة المستخدم للويب","type":"تخصص"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"متطلب جامعة"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"WDMM 2307","name":"أنظمة إدارة المحتوى","type":"تخصص"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"}],"total_hours":"15"},"3-1":{"year":"3","semester":"1","courses":[{"code":"CSCI 3106","name":"نظم التشغيل - عملي","type":"تخصص"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"},{"code":"CSCI 3310","name":"الرياضيات والحوسبة","type":"تخصص"},{"code":"WEBC 3301","name":"برمجة ويب (3)","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"متطلب جامعة"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"WEBC 3101","name":"برمجة ويب (3) عملي","type":"تخصص"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"WEBC 3304","name":"أطر تطوير الويب","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"WEBC 3303","name":"معمارية برمجيات الويب","type":"تخصص"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"}],"total_hours":"16"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"تخصص"},{"code":"OPTI 4301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"متطلب جامعة"},{"code":"WEBC 4303","name":"تنقيب الويب","type":"تخصص"},{"code":"WDMM 4403","name":"أمن الويب","type":"تخصص"},{"code":"WEBC 4301","name":"برمجة ويب متقدمة","type":"تخصص"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"}],"total_hours":"17"},"4-2":{"year":"4","semester":"2","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"متطلب جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"WEBC 4303","name":"تنقيب الويب","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"},{"code":"WEBC 4302","name":"إدارة خوادم الويب","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"}],"total_hours":"15"}}}};
-
-const LEGACY_CURRICULA = {"cs":{"dept":"علم الحاسوب","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"جامعة"},{"code":"CSCI 1103","name":"مقدمة في الحوسبة - عملي","type":"كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"كلية"},{"code":"CSCI 1303","name":"مقدمة في الحوسبة","type":"كلية"},{"code":"CSCI 1304","name":"برمجة (1)","type":"كلية"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"كلية"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"جامعة"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"جامعة"}],"total_hours":"16"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"كلية"},{"code":"CSCI 1306","name":"برمجة (2)","type":"كلية"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"كلية"},{"code":"HADT 1202","name":"دراسات في السيرة","type":"جامعة"},{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"جامعة"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"كلية"}],"total_hours":"17"},"2-1":{"year":"2","semester":"1","courses":[{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"},{"code":"CSCI 2313","name":"هندسة البرمجيات","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"جامعة"},{"code":"SDEV 2105","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"SDEV 2305","name":"برمجة ويب (1)","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2108","name":"برمجة (3) - عملي","type":"تخصص"},{"code":"CSCI 2110","name":"عمارة الكمبيوتر ولغة التجميع - عملي","type":"تخصص"},{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"CSCI 2308","name":"برمجة (3)","type":"تخصص"},{"code":"CSCI 2310","name":"عمارة الكمبيوتر ولغة التجميع","type":"تخصص"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"جامعة"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"جامعة"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"جامعة"}],"total_hours":"17"},"3-1":{"year":"3","semester":"1","courses":[{"code":"CSCI 3106","name":"نظم التشغيل - عملي","type":"تخصص"},{"code":"CSCI 3303","name":"مبادئ لغة البرمجة","type":"تخصص"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"},{"code":"CSCI 3310","name":"الرياضيات والحوسبة","type":"تخصص"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"},{"code":"CSCI 3320","name":"علم البيانات","type":"تخصص"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"جامعة"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"جامعة"},{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"CSCI 3304","name":"نظرية الأوتوماتا","type":"تخصص"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"SICT 3321","name":"أمن المعلومات","type":"تخصص"}],"total_hours":"16"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"تخصص"},{"code":"CSCI 4302","name":"رسومات الحاسب","type":"تخصص"},{"code":"CSCI 4306","name":"تصميم المترجمات","type":"تخصص"},{"code":"OPTI 3301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"جامعة"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"جامعة"},{"code":"SICT 4313","name":"أنظمة موزعة وسحابية","type":"تخصص"}],"total_hours":"16"},"4-2":{"year":"4","semester":"2","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"CSCI 4304","name":"الذكاء الاصطناعي","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"جامعة"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"}],"total_hours":"14"}}},"sdev":{"dept":"تطوير البرمجيات","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"CSCI 1103","name":"مقدمة في الحوسبة - عملي","type":"متطلب كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"متطلب كلية"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"CSCI 1304","name":"برمجة (1)","type":"متطلب كلية"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"متطلب كلية"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"CSCI 1303","name":"مقدمة في الحوسبة","type":"متطلب كلية"}],"total_hours":"16"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"متطلب كلية"},{"code":"CSCI 1306","name":"برمجة (2)","type":"متطلب كلية"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"HADT 1202","name":"دراسات في السيرة","type":"متطلب جامعة"},{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"متطلب جامعة"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"متطلب كلية"}],"total_hours":"17"},"2-1":{"year":"2","semester":"1","courses":[{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"},{"code":"SDEV 2305","name":"برمجة ويب (1)","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"متطلب جامعة"},{"code":"SDEV 2105","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"SDEV 2303","name":"هندسة المتطلبات","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2108","name":"برمجة (3) - عملي","type":"تخصص"},{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"CSCI 2308","name":"برمجة (3)","type":"تخصص"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"SDEV 2107","name":"تصميم وعمارة البرمجيات - عملي","type":"تخصص"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"},{"code":"SDEV 2307","name":"تصميم وعمارة البرمجيات","type":"تخصص"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"متطلب جامعة"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"}],"total_hours":"17"},"3-1":{"year":"3","semester":"1","courses":[{"code":"CSCI 3106","name":"نظم التشغيل - عملي","type":"تخصص"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"},{"code":"CSCI 3310","name":"الرياضيات والحوسبة","type":"تخصص"},{"code":"SDEV 3309","name":"منهجيات تطوير البرمجيات","type":"تخصص"},{"code":"CSCI 3320","name":"علم البيانات","type":"تخصص"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"SDEV 3305","name":"فحص البرمجيات وتأكيد الجودة","type":"تخصص"},{"code":"SDEV 3308","name":"أطر تطوير البرمجيات","type":"تخصص"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"}],"total_hours":"16"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"تخصص"},{"code":"OPTI 3301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"متطلب جامعة"},{"code":"SICT 4313","name":"أنظمة موزعة وسحابية","type":"تخصص"},{"code":"SDEV 4303","name":"أمن البرمجيات","type":"تخصص"},{"code":"SDEV 4305","name":"إدارة مشاريع البرمجيات","type":"تخصص"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"}],"total_hours":"16"},"4-2":{"year":"4","semester":"2","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"متطلب جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"},{"code":"SDEV 4304","name":"هندسة برمجيات متقدمة","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"متطلب جامعة"}],"total_hours":"14"}}},"webcomp":{"dept":"حوسبة الويب","plan":{"1-1":{"year":"1","semester":"1","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"جامعة"},{"code":"CSCI 1103","name":"مقدمة في الحوسبة - عملي","type":"كلية"},{"code":"CSCI 1104","name":"برمجة (1) - عملي","type":"كلية"},{"code":"CSCI 1303","name":"مقدمة في الحوسبة","type":"كلية"},{"code":"CSCI 1304","name":"برمجة (1)","type":"كلية"},{"code":"CSCI 1307","name":"رياضيات منفصلة","type":"كلية"},{"code":"QURN 1101","name":"قرآن كريم (1)","type":"جامعة"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"جامعة"}],"total_hours":"16"},"1-2":{"year":"1","semester":"2","courses":[{"code":"CSCI 1106","name":"برمجة (2) - عملي","type":"كلية"},{"code":"CSCI 1306","name":"برمجة (2)","type":"كلية"},{"code":"CSCI 1308","name":"الإحصاء والاحتمالات (تكنولوجيا المعلومات)","type":"تخصص"},{"code":"CSCI 1309","name":"تصميم منطقي","type":"كلية"},{"code":"HADT 1202","name":"دراسات في السيرة","type":"جامعة"},{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"جامعة"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"كلية"}],"total_hours":"17"},"2-1":{"year":"2","semester":"1","courses":[{"code":"CSCI 2109","name":"بنية البيانات والخوارزميات (عملي)","type":"تخصص"},{"code":"CSCI 2114","name":"قواعد البيانات (1) - عملي","type":"تخصص"},{"code":"CSCI 2309","name":"بنية البيانات والخوارزميات","type":"تخصص"},{"code":"CSCI 2313","name":"هندسة البرمجيات","type":"تخصص"},{"code":"CSCI 2314","name":"قواعد البيانات (1)","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"جامعة"},{"code":"SDEV 2105","name":"برمجة ويب (1) عملي","type":"تخصص"},{"code":"SDEV 2305","name":"برمجة ويب (1)","type":"تخصص"}],"total_hours":"17"},"2-2":{"year":"2","semester":"2","courses":[{"code":"CSCI 2201","name":"قواعد البيانات (2)","type":"تخصص"},{"code":"QURN 2101","name":"قرآن كريم (2)","type":"جامعة"},{"code":"SDEV 2106","name":"برمجة ويب (2) عملي","type":"تخصص"},{"code":"SDEV 2306","name":"برمجة ويب (2)","type":"تخصص"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"جامعة"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"جامعة"},{"code":"WDMM 2307","name":"أنظمة إدارة المحتوى","type":"تخصص"},{"code":"WEBC 2301","name":"تجربة المستخدم للويب","type":"تخصص"}],"total_hours":"15"},"3-1":{"year":"3","semester":"1","courses":[{"code":"CSCI 3106","name":"نظم التشغيل - عملي","type":"تخصص"},{"code":"CSCI 3306","name":"نظم التشغيل","type":"تخصص"},{"code":"CSCI 3310","name":"الرياضيات والحوسبة","type":"تخصص"},{"code":"CSCI 3314","name":"تحليل وتصميم الخوارزميات","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"جامعة"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"جامعة"},{"code":"WEBC 3101","name":"برمجة ويب (3) عملي","type":"تخصص"},{"code":"WEBC 3301","name":"برمجة ويب (3)","type":"تخصص"}],"total_hours":"17"},"3-2":{"year":"3","semester":"2","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"جامعة"},{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"CSCI 3122","name":"شبكات الكمبيوتر - عملي","type":"تخصص"},{"code":"CSCI 3322","name":"شبكات الكمبيوتر","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"WEBC 3303","name":"معمارية برمجيات الويب","type":"تخصص"},{"code":"WEBC 3304","name":"أطر تطوير الويب","type":"تخصص"}],"total_hours":"16"},"4-1":{"year":"4","semester":"1","courses":[{"code":"CSCI 4108","name":"بحث تخرج","type":"تخصص"},{"code":"OPTI 4301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"جامعة"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"جامعة"},{"code":"WDMM 4403","name":"أمن الويب","type":"تخصص"},{"code":"WEBC 4301","name":"برمجة ويب متقدمة","type":"تخصص"},{"code":"WEBC 4303","name":"تنقيب الويب","type":"تخصص"}],"total_hours":"17"},"4-2":{"year":"4","semester":"2","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"},{"code":"WEBC 4302","name":"إدارة خوادم الويب","type":"تخصص"},{"code":"WEBC 4311","name":"ذكاء الويب","type":"تخصص"}],"total_hours":"15"}}},"multimedia":{"dept":"تكنولوجيا الوسائط المتعددة وتطوير الويب","plan":{"1-1":{"year":"1","semester":"1","total_hours":"16","courses":[{"code":"QURN 1101","name":"قرآن كريم (1)","type":"متطلب جامعة"},{"code":"SHAR 1202","name":"دراسات في الفقه","type":"متطلب جامعة"},{"code":"WDMM 1101","name":"مقدمة للحاسوب والانترنت (عملي)","type":"تخصص"},{"code":"WDMM 1403","name":"تكنولوجيا الوسائط المتعددة وتأليفها","type":"تخصص"},{"code":"WDMM 1301","name":"مقدمة للحاسوب والإنترنت","type":"تخصص"},{"code":"WDMM 1402","name":"برمجة الوسائط (1)","type":"تخصص"},{"code":"WDMM 1102","name":"رسم هندسي","type":"تخصص"}]},"1-2":{"year":"1","semester":"2","total_hours":"16","courses":[{"code":"HADT 1202","name":"دراسات في السيرة","type":"متطلب جامعة"},{"code":"SICT 1307","name":"اللغة الإنجليزية (تكنولوجيا المعلومات)","type":"متطلب كلية"},{"code":"WDMM 1407","name":"أساسيات التصميم وتجربة المستخدم","type":"تخصص"},{"code":"WDMM 1202","name":"تصميم وإخراج المطبوعات","type":"تخصص"},{"code":"WDMM 1405","name":"برمجة الوسائط (2)","type":"تخصص"},{"code":"WDMM 1103","name":"الرسم الحر","type":"تخصص"}]},"2-1":{"year":"2","semester":"1","total_hours":"17","courses":[{"code":"ARAB 1202","name":"اللغة العربية (نحو وصرف)","type":"متطلب جامعة"},{"code":"WDMM 2304","name":"تحرير الصوت والصورة الرقمية","type":"تخصص"},{"code":"WDMM 2413","name":"التمثيل المرئي للبيانات","type":"تخصص"},{"code":"WDMM 2410","name":"قواعد بيانات الوسائط المتعددة والويب","type":"تخصص"},{"code":"WDMM 2401","name":"تطوير الويب (1)","type":"تخصص"}]},"2-2":{"year":"2","semester":"2","total_hours":"17","courses":[{"code":"QURN 2101","name":"قرآن كريم (2)","type":"متطلب جامعة"},{"code":"SHAR 2207","name":"النظم الإسلامية","type":"متطلب جامعة"},{"code":"VOLN 1000","name":"عمل تطوعي/ 60 ساعة","type":"متطلب جامعة"},{"code":"WDMM 2408","name":"تقنيات إنتاج الوسائط الرقمية","type":"تخصص"},{"code":"WDMM 2307","name":"أنظمة إدارة المحتوى","type":"تخصص"},{"code":"WDMM 2403","name":"تطوير الويب (2)","type":"تخصص"},{"code":"WDMM 2302","name":"الرياضيات للوسائط المتعددة","type":"متطلب كلية"}]},"3-1":{"year":"3","semester":"1","total_hours":"17","courses":[{"code":"QURN 2201","name":"دراسات في القرآن وعلومه","type":"متطلب جامعة"},{"code":"QURN 3101","name":"قرآن كريم (3)","type":"متطلب جامعة"},{"code":"WDMM 3409","name":"التأثير والتركيب المرئي","type":"تخصص"},{"code":"WDMM 3314","name":"هندسة الوسائط والويب","type":"تخصص"},{"code":"WDMM 3407","name":"تجسيد النماذج ثلاثية الأبعاد","type":"تخصص"},{"code":"WDMM 3302","name":"إدارة الأعمال والتجارة الإلكترونية","type":"تخصص"}]},"3-2":{"year":"3","semester":"2","total_hours":"17","courses":[{"code":"CSCI 3007","name":"تدريب ميداني","type":"تخصص"},{"code":"OPTI 3206","name":"متطلب جامعة اختياري","type":"متطلب جامعة"},{"code":"OPTI 3301","name":"متطلب اختياري (1)","type":"تخصص"},{"code":"WDMM 3411","name":"الرسوم المتحركة","type":"تخصص"},{"code":"SICT 3314","name":"ريادة الأعمال والعمل الحر","type":"تخصص"},{"code":"WDMM 3406","name":"تحريك المجسمات ثلاثية الأبعاد","type":"تخصص"},{"code":"QURN 4102","name":"قرآن كريم (4)","type":"متطلب جامعة"}]},"4-1":{"year":"4","semester":"1","total_hours":"16","courses":[{"code":"AQID 3306","name":"دراسات في العقيدة","type":"متطلب جامعة"},{"code":"CSCI 4108","name":"بحث تخرج","type":"متطلب كلية"},{"code":"WDMM 4403","name":"أمن الويب","type":"تخصص"},{"code":"POLS 3220","name":"دراسات فلسطينية","type":"متطلب جامعة"},{"code":"WDMM 4305","name":"برمجة الألعاب الإلكترونية","type":"تخصص"},{"code":"OPTI 4302","name":"متطلب اختياري (2)","type":"تخصص"}]},"4-2":{"year":"4","semester":"2","total_hours":"14","courses":[{"code":"AQID 3201","name":"حاضر العالم الإسلامي","type":"متطلب جامعة"},{"code":"CSCI 4208","name":"مشروع تخرج","type":"تخصص"},{"code":"WDMM 4306","name":"تطبيقات الهواتف الذكية","type":"تخصص"},{"code":"OPTI 4303","name":"متطلب اختياري (3)","type":"تخصص"},{"code":"SICT 4201","name":"أخلاقيات المهنة","type":"تخصص"},{"code":"HADT 4204","name":"دراسات في الحديث الشريف","type":"متطلب جامعة"}]}}}};
-
-const TRACKS = [
-  { key: 'general', label: 'عام لكل التخصصات' },
-  { key: 'cs', label: 'علم الحاسوب' },
-  { key: 'sdev', label: 'تطوير البرمجيات' },
-  { key: 'multimedia', label: 'الوسائط المتعددة وتطوير الويب' },
-  { key: 'itsys', label: 'تكنولوجيا المعلومات' },
-  { key: 'webcomp', label: 'حوسبة الويب' }
-];
-
-let state = { summaries: [], deadlines: [], questions: [] };
-let extraCourses = {};
-let loaded = false;
-let currentTrack = 'general';
-let currentYear = '1';
-let currentSemester = '1';
-let currentPlanVersion = 'current';
-let lastAIResult = null;
-let lastPlanResult = null;
-let lastPlanExam = null;
-
-function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
-function trackLabel(t){ const found = TRACKS.find(x => x.key === t); return found ? found.label : 'عام لكل التخصصات'; }
-function yearLabel(y){ return {'1':'السنة الأولى','2':'السنة الثانية','3':'السنة الثالثة','4':'السنة الرابعة'}[y] || 'السنة الأولى'; }
-function semLabel(s){ return s === '2' ? 'الفصل الثاني' : 'الفصل الأول'; }
-
-function itemsFor(list){
-  return state[list].filter(i => {
-    const track = i.track || 'general';
-    if(currentTrack === 'general') return track === 'general';
-    return track === currentTrack && i.year === currentYear && i.semester === currentSemester;
-  });
+'use strict';
+/* ---------- التخزين المحلي ---------- */
+const KEY = 'tahil-data-v1';
+const uid = () => Math.random().toString(36).slice(2, 9);
+const blank = () => ({ course: 'دورة أحكام تأهيل السند', teacher: 'زكريا غسان أبو كميل', passHash: '', fbUrl: 'https://tahil-app-default-rtdb.europe-west1.firebasedatabase.app', fbKey: 'AIzaSyCPQ3utnCs-8LxGk542cn2zGxM-OVYCXwo', fbEmail: '', fbPass: '', students: [], sessions: [], dirty: false, lastSync: 0 });
+let D;
+try { D = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { D = blank(); }
+function save(markDirty = true) {
+  if (markDirty) D.dirty = true;
+  try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('تعذّر الحفظ: المساحة ممتلئة'); }
+  updateStatus();
+  if (markDirty) trySync();
 }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = id => document.getElementById(id);
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
+const mmss = s => { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const ARM = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const AMON = ['كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'];
+const dparts = iso => { const d = new Date(iso + 'T12:00:00'); return { d: d.getDate(), m: AMON[d.getMonth()], w: ARM[d.getDay()], y: d.getFullYear() }; };
+const dfull = iso => { const p = dparts(iso); return `${p.w} ${p.d} ${p.m} ${p.y}`; };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ST = { p: 'حاضر', a: 'غائب', l: 'متأخر', e: 'بعذر' };
 
-function buildTrackChips(){
-  const box = document.getElementById('trackSwitcher');
-  box.innerHTML = TRACKS.map(t => `<button class="chip track-chip ${t.key===currentTrack?'active':''}" data-track="${t.key}">${t.label}</button>`).join('');
-  box.querySelectorAll('.track-chip').forEach(c => c.addEventListener('click', () => selectTrack(c.dataset.track)));
-}
-function buildYearChips(){
-  const box = document.getElementById('yearSwitcher');
-  box.innerHTML = ['1','2','3','4'].map(y => `<button class="chip year-chip ${y===currentYear?'active':''}" data-year="${y}">${yearLabel(y)}</button>`).join('');
-  box.querySelectorAll('.year-chip').forEach(c => c.addEventListener('click', () => selectYear(c.dataset.year)));
-}
-
-function updateScopeUI(){
-  document.getElementById('scopeLabel').textContent = currentTrack === 'general'
-    ? trackLabel('general')
-    : trackLabel(currentTrack) + ' · ' + yearLabel(currentYear) + ' · ' + semLabel(currentSemester) + (currentPlanVersion === 'legacy' ? ' · خطة قديمة' : '');
-  document.getElementById('yearSwitcher').style.display = currentTrack === 'general' ? 'none' : 'flex';
-  document.getElementById('semesterSwitcher').style.display = currentTrack === 'general' ? 'none' : 'flex';
-  const hasLegacy = currentTrack !== 'general' && !!LEGACY_CURRICULA[currentTrack];
-  document.getElementById('planVersionSwitcher').style.display = hasLegacy ? 'flex' : 'none';
-  if(!hasLegacy) currentPlanVersion = 'current';
-  document.querySelectorAll('.plan-chip').forEach(c => c.classList.toggle('active', c.dataset.plan === currentPlanVersion));
-  refreshCourseDatalist();
-  renderCurriculum();
-  syncScopeOverrides();
-}
-
-function refreshCourseDatalist(){
-  const dl = document.getElementById('courseOptions');
-  dl.innerHTML = '';
-  if(currentTrack === 'general') return;
-  const seen = new Set();
-  const addCourses = (dept) => {
-    if(!dept) return;
-    Object.values(dept.plan).forEach(sem => {
-      sem.courses.forEach(c => {
-        if(seen.has(c.name)) return;
-        seen.add(c.name);
-        const opt = document.createElement('option');
-        opt.value = c.name;
-        dl.appendChild(opt);
-      });
+/* ---------- المزامنة مع Firebase (Realtime Database REST) ---------- */
+let syncing = false;
+async function trySync(manual) {
+  if (syncing) return;
+  if (!D.dirty && !manual) return;
+  if (!navigator.onLine) { if (manual) toast('لا يوجد اتصال. ستُرفع البيانات تلقائيًا عند عودة النت'); return; }
+  if (!D.fbUrl) { if (manual) toast('أدخل رابط Firebase في تبويب الطلاب أولًا'); return; }
+  syncing = true; updateStatus();
+  if (!D.fbKey || !D.fbEmail || !D.fbPass) { if (manual) toast('أكمل بيانات Firebase (المفتاح والبريد وكلمة السر)'); return; }
+  syncing = true; updateStatus();
+  try {
+    const base = D.fbUrl.replace(/\/+$/, '');
+    // تسجيل دخول المعلّم في Firebase للحصول على صلاحية الكتابة
+    const lr = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(D.fbKey), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: D.fbEmail, password: D.fbPass, returnSecureToken: true })
     });
+    if (!lr.ok) throw new Error('auth');
+    const tok = (await lr.json()).idToken;
+    const q = '?auth=' + encodeURIComponent(tok);
+    // نسخة كاملة للمعلّم
+    const full = { course: D.course, teacher: D.teacher, students: D.students, sessions: D.sessions, updatedAt: Date.now() };
+    let r = await fetch(base + '/course.json' + q, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(full) });
+    if (!r.ok) throw new Error(r.status);
+    // صفحة كل طالب (لا يصل إليها إلا من يعرف الاسم والرمز)
+    const pub = {};
+    for (const st of D.students) pub[await studentKey(st.name, st.code)] = publicView(st);
+    r = await fetch(base + '/pub.json' + q, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(pub) });
+    if (!r.ok) throw new Error(r.status);
+    r = await fetch(base + '/names.json' + q, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(D.students.map(s => s.name).sort((a, b) => a.localeCompare(b, 'ar'))) });
+    if (!r.ok) throw new Error(r.status);
+    D.dirty = false; D.lastSync = Date.now();
+    localStorage.setItem(KEY, JSON.stringify(D));
+    if (manual) toast('تم رفع البيانات ✓');
+  } catch (e) { if (manual) toast(e.message === 'auth' ? 'فشل تسجيل الدخول: تحقق من المفتاح والبريد وكلمة السر' : 'فشل الرفع، ستُعاد المحاولة تلقائيًا'); }
+  syncing = false; updateStatus();
+}
+function normName(n) {
+  return String(n).replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+async function studentKey(name, code) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('tahil|' + normName(name) + '|' + String(code).trim()));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function publicView(st) {
+  const c = { p: 0, a: 0, l: 0, e: 0 };
+  D.sessions.forEach(s => c[att(s, st.id)]++);
+  return {
+    name: st.name, course: D.course, teacher: D.teacher, pct: stuPct(st.id), counts: c,
+    sessions: D.sessions.map(s => ({ date: s.date, topic: s.topic || '', st: att(s, st.id), note: (s.tnotes || {})[st.id] || '', notes: s.notes || '', read: (s.read || {})[st.id] || 0 }))
   };
-  addCourses(CURRICULA[currentTrack]);
-  addCourses(LEGACY_CURRICULA[currentTrack]);
-  (extraCourses[currentTrack] || []).forEach(name => {
-    if(seen.has(name)) return;
-    seen.add(name);
-    const opt = document.createElement('option');
-    opt.value = name;
-    dl.appendChild(opt);
-  });
+}
+function updateStatus() {
+  if (ROLE !== 'teacher') return;
+  $('net').textContent = navigator.onLine ? '● متصل' : '○ بدون إنترنت';
+  $('syncSt').textContent = !D.fbUrl ? 'المزامنة غير مفعّلة' : syncing ? 'جارٍ الرفع…' : D.dirty ? 'بانتظار الرفع' : 'كل شيء مرفوع ✓';
+  $('hCourse').textContent = D.course;
+  $('hTeacher').textContent = D.teacher ? 'المعلّم: ' + D.teacher : '';
+}
+addEventListener('online', () => { updateStatus(); trySync(); });
+addEventListener('offline', updateStatus);
+
+/* ---------- الواجهة ---------- */
+let tab = 'sessions', openSess = null, timerSess = null, viewStudent = null;
+const TABS = [['sessions', '📅', 'الجلسات'], ['timer', '⏱️', 'المؤقّت'], ['students', '👥', 'الطلاب'], ['student', '👁️', 'صفحة الطالب']];
+function renderNav() {
+  $('nav').innerHTML = TABS.map(t => `<button class="${tab === t[0] ? 'on' : ''}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join('');
+}
+function go(t) { if (tab === 'timer' && t !== 'timer') pauseTimer(); tab = t; render(); scrollTo(0, 0); }
+function render() {
+  renderNav(); updateStatus();
+  const v = { sessions: vSessions, timer: vTimer, students: vStudents, student: vStudent }[tab];
+  $('app').innerHTML = v();
+  if (tab === 'timer') tickUI();
+}
+const sessById = id => D.sessions.find(s => s.id === id);
+const stuById = id => D.students.find(s => s.id === id);
+const att = (s, id) => (s.att || {})[id] || 'p';
+function setAtt(sid, stid, v) { const s = sessById(sid); (s.att = s.att || {})[stid] = v; save(); render(); }
+function stuPct(stid) {
+  const ss = D.sessions; if (!ss.length) return 100;
+  const ok = ss.filter(s => ['p', 'l'].includes(att(s, stid))).length;
+  return Math.round(ok / ss.length * 100);
 }
 
-function isKnownCourseName(track, name){
-  if(!name) return true;
-  const checkDept = (dept) => dept && Object.keys(dept.plan).some(semKey => dept.plan[semKey].courses.some(c => c.name === name));
-  if(checkDept(CURRICULA[track])) return true;
-  if(checkDept(LEGACY_CURRICULA[track])) return true;
-  return !!(extraCourses[track] && extraCourses[track].includes(name));
-}
-
-async function registerCourseIfNew(track, name){
-  if(track === 'general' || !name) return;
-  if(isKnownCourseName(track, name)) return;
-  if(!extraCourses[track]) extraCourses[track] = [];
-  if(extraCourses[track].includes(name)) return;
-  extraCourses[track].push(name);
-  refreshCourseDatalist();
-  try{
-    await db.collection('meta').doc('extra-courses').set(
-      { [track]: firebase.firestore.FieldValue.arrayUnion(name) },
-      { merge: true }
-    );
-  }catch(err){ /* not critical, will retry next visit via listener state */ }
-}
-
-function populateYearSelect(select){
-  select.innerHTML = ['1','2','3','4'].map(y => `<option value="${y}">${yearLabel(y)}</option>`).join('');
-}
-function syncScopeOverrides(){
-  ['s','d','q'].forEach(p => {
-    const row = document.getElementById(p + '-scope-override');
-    if(currentTrack === 'general'){
-      row.style.display = 'none';
-    }else{
-      row.style.display = 'flex';
-      document.getElementById(p + '-year').value = currentYear;
-      document.getElementById(p + '-sem').value = currentSemester;
+/* --- الجلسات --- */
+function vSessions() {
+  const sorted = [...D.sessions].sort((a, b) => b.date.localeCompare(a.date));
+  let h = `<div class="card"><h2>جلسة جديدة</h2>
+    <label>التاريخ</label><input type="date" id="nsDate" value="${today()}">
+    <label>موضوع الجلسة</label><input id="nsTopic" placeholder="مثال: أحكام الرواية">
+    <div style="margin-top:14px"><button class="p" onclick="addSession()">＋ إنشاء الجلسة</button></div></div>
+    <div class="row" style="margin:6px 4px 10px"><h2 style="margin:0">الجلسات</h2><span class="badge">${D.sessions.length}</span></div>`;
+  for (const s of sorted) {
+    const p = dparts(s.date);
+    const cnt = D.students.filter(x => ['p', 'l'].includes(att(s, x.id))).length;
+    h += `<div class="card"><div class="sess" onclick="toggleSess('${s.id}')">
+      <div class="date"><b>${p.d}</b><span>${p.m}</span></div>
+      <div class="grow"><b>${dfull(s.date)}</b><div class="mut">${esc(s.topic || 'بدون موضوع')}</div>
+      <span class="tag st-p" style="margin-top:6px">${cnt} حاضر</span></div></div>`;
+    if (openSess === s.id) {
+      h += `<label>ملاحظات الجلسة</label><input value="${esc(s.notes || '')}" onchange="setSessNote('${s.id}',this.value)">`;
+      if (!D.students.length) h += `<p class="mut">أضف طلابًا من تبويب «الطلاب» أولًا.</p>`;
+      for (const st of D.students) {
+        const a = att(s, st.id);
+        h += `<div style="margin-top:12px;border-top:1px solid var(--ln);padding-top:10px"><b>${esc(st.name)}</b>
+          <div class="att">${Object.keys(ST).map(k => `<button class="${a === k ? 'on st-' + k : ''}" onclick="setAtt('${s.id}','${st.id}','${k}')">${ST[k]}</button>`).join('')}</div>
+          <input style="margin-top:8px;font-size:14px" placeholder="ملاحظة المعلّم لهذا الطالب" value="${esc((s.tnotes || {})[st.id] || '')}" onchange="setTNote('${s.id}','${st.id}',this.value)"></div>`;
+      }
+      h += `<div class="row" style="margin-top:14px"><button class="p s" onclick="timerSess='${s.id}';go('timer')">فتح المؤقّت</button><button class="s" onclick="delSession('${s.id}')">🗑 حذف</button></div>`;
     }
-  });
-}
-
-function renderCurriculum(){
-  const box = document.getElementById('curric-body');
-  if(currentTrack === 'general'){
-    box.innerHTML = '<div class="empty">اختر تخصص وسنة وفصل من فوق لعرض المنهج الرسمي لهاد الفصل.</div>';
-    return;
+    h += `</div>`;
   }
-  const source = currentPlanVersion === 'legacy' ? LEGACY_CURRICULA[currentTrack] : CURRICULA[currentTrack];
-  const sem = source && source.plan[currentYear + '-' + currentSemester];
-  const legacyNote = currentPlanVersion === 'legacy'
-    ? '<div class="ai-note">هاي خطتك القديمة كما كانت قبل التحديث. إذا في مادة عندك مش ظاهرة هون برضه، اكتب اسمها عادي بخانة "المادة" — بتنحفظ وتشتغل تمام.</div>'
-    : '<div class="ai-note">هاي أحدث نسخة من الخطة. إذا انت من دفعة قديمة، بدّل لـ"خطتي القديمة" من فوق (لو متوفرة لتخصصك)، أو اكتب اسم مادتك عادي بخانة "المادة" بأي قسم وبتنحفظ وتشتغل تمام حتى لو مش ظاهرة بالجدول.</div>';
-  if(!sem || !sem.courses.length){
-    box.innerHTML = '<div class="empty">ما فيه بيانات منهج لهاد الفصل حالياً.</div>' + legacyNote;
-    return;
-  }
-  const rows = sem.courses.map(c => `
-    <tr class="course-row-clickable" onclick="openSubject('${escapeHtml(c.name).replace(/'/g,"\'")}','${escapeHtml(c.code).replace(/'/g,"\'")}','${escapeHtml(c.type).replace(/'/g,"\'")}')">
-      <td class="code">${escapeHtml(c.code)}</td>
-      <td>${escapeHtml(c.name)}</td>
-      <td>${escapeHtml(c.type)} <span class="course-open">فتح</span></td>
-    </tr>`).join('');
-  box.innerHTML = `
-    <table class="curric">
-      <thead><tr><th>رقم المساق</th><th>اسم المساق</th><th>النوع</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div class="curric-total">مجموع الساعات: <span>${escapeHtml(sem.total_hours || '-')}</span></div>
-    ${legacyNote}
-  `;
+  return h;
 }
-
-function initFirestoreSync(){
-  db.collection('summaries').orderBy('date','desc').onSnapshot(snap => {
-    state.summaries = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    loaded = true;
-    renderAll();
-  }, err => { showError('تعذر تحميل البيانات، تأكد من الاتصال بالإنترنت. (' + err.message + ')'); });
-
-  db.collection('deadlines').onSnapshot(snap => {
-    state.deadlines = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    loaded = true;
-    renderAll();
-  }, err => { showError('تعذر تحميل البيانات، تأكد من الاتصال بالإنترنت. (' + err.message + ')'); });
-
-  db.collection('questions').orderBy('date','desc').onSnapshot(snap => {
-    state.questions = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    loaded = true;
-    renderAll();
-  }, err => { showError('تعذر تحميل البيانات، تأكد من الاتصال بالإنترنت. (' + err.message + ')'); });
-
-  db.collection('meta').doc('extra-courses').onSnapshot(doc => {
-    if(doc.exists){ extraCourses = doc.data() || {}; refreshCourseDatalist(); }
-  });
+function toggleSess(id) { openSess = openSess === id ? null : id; render(); }
+function addSession() {
+  const date = $('nsDate').value || today();
+  D.sessions.push({ id: uid(), date, topic: $('nsTopic').value.trim(), notes: '', att: {}, tnotes: {}, times: {}, read: {} });
+  save(); toast('تم إنشاء الجلسة'); render();
 }
+function delSession(id) { if (confirm('حذف هذه الجلسة؟')) { D.sessions = D.sessions.filter(s => s.id !== id); openSess = null; save(); render(); } }
+function setSessNote(id, v) { sessById(id).notes = v; save(); }
+function setTNote(sid, stid, v) { (sessById(sid).tnotes = sessById(sid).tnotes || {})[stid] = v; save(); }
 
-function loadData(){
-  ['summaries','deadlines','questions'].forEach(k => document.getElementById('status-'+k).style.display = 'block');
-  initFirestoreSync();
-
-  currentTrack = localStorage.getItem('my-track') || currentTrack;
-  currentYear = localStorage.getItem('my-year') || currentYear;
-  currentSemester = localStorage.getItem('my-semester') || currentSemester;
-  currentPlanVersion = localStorage.getItem('my-plan-version') || currentPlanVersion;
-
-  buildTrackChips();
-  buildYearChips();
-  document.querySelectorAll('.sem-chip').forEach(c => c.classList.toggle('active', c.dataset.sem === currentSemester));
-  document.querySelectorAll('.sem-chip').forEach(c => c.addEventListener('click', () => selectSemester(c.dataset.sem)));
-  ['s-year','d-year','q-year'].forEach(id => populateYearSelect(document.getElementById(id)));
-  updateScopeUI();
-
-  const myName = localStorage.getItem('my-name');
-  if(myName){ ['s-name','d-name','q-name'].forEach(id => document.getElementById(id).value = myName); }
-
-  renderAll();
-}
-
-function showError(msg){
-  ['summaries','deadlines','questions'].forEach(key=>{
-    const el = document.getElementById('status-'+key);
-    if(el.style.display !== 'none'){ el.textContent = msg; el.classList.add('error'); }
-  });
-}
-
-function rememberName(name){ if(!name) return; localStorage.setItem('my-name', name); }
-function rememberTrack(t){ localStorage.setItem('my-track', t); }
-function rememberYear(y){ localStorage.setItem('my-year', y); }
-function rememberSemester(s){ localStorage.setItem('my-semester', s); }
-function rememberPlanVersion(p){ localStorage.setItem('my-plan-version', p); }
-
-function selectTrack(t){
-  currentTrack = t;
-  document.querySelectorAll('.track-chip').forEach(c => c.classList.toggle('active', c.dataset.track === t));
-  updateScopeUI();
-  rememberTrack(t);
-  queueProgressSync();
-  renderAll(); renderProgressDashboard();
-}
-function selectYear(y){
-  currentYear = y;
-  document.querySelectorAll('.year-chip').forEach(c => c.classList.toggle('active', c.dataset.year === y));
-  updateScopeUI();
-  rememberYear(y);
-  queueProgressSync();
-  renderAll(); renderProgressDashboard();
-}
-function selectSemester(s){
-  currentSemester = s;
-  document.querySelectorAll('.sem-chip').forEach(c => c.classList.toggle('active', c.dataset.sem === s));
-  updateScopeUI();
-  rememberSemester(s);
-  queueProgressSync();
-  renderAll(); renderProgressDashboard();
-}
-function selectPlanVersion(p){
-  currentPlanVersion = p;
-  document.querySelectorAll('.plan-chip').forEach(c => c.classList.toggle('active', c.dataset.plan === p));
-  updateScopeUI();
-  rememberPlanVersion(p);
-  queueProgressSync();
-  renderProgressDashboard();
-}
-document.querySelectorAll('.plan-chip').forEach(c => c.addEventListener('click', () => selectPlanVersion(c.dataset.plan)));
-
-function updateNavActive(tab){
-  document.querySelectorAll('.tab').forEach(t => {
-    const grp = (t.dataset.group || '').split(',');
-    t.classList.toggle('active', t.dataset.tab === tab || grp.includes(tab));
-  });
-}
-function switchTab(tab){
-  updateNavActive(tab);
-  document.querySelectorAll('.panel').forEach(p => {
-    const isTarget = p.dataset.panel === tab;
-    p.style.display = isTarget ? 'block' : 'none';
-    if(isTarget){
-      p.classList.remove('panel-active');
-      void p.offsetWidth;
-      p.classList.add('panel-active');
-    }
-  });
-  toggleMoreSheet(false);
-}
-function toggleMoreSheet(force){
-  const sheet = document.getElementById('moreSheet');
-  const backdrop = document.getElementById('moreBackdrop');
-  const open = typeof force === 'boolean' ? force : sheet.style.display === 'none';
-  sheet.style.display = open ? 'block' : 'none';
-  backdrop.classList.toggle('open', open);
-}
-function openMoreItem(tab){ switchTab(tab); }
-document.querySelectorAll('.tab').forEach(t => {
-  if(t.dataset.tab === 'more') return; // has its own onclick already (toggleMoreSheet)
-  t.addEventListener('click', () => switchTab(t.dataset.tab));
-});
-
-function initHome(){
-  let name = '';
-  try{ name = localStorage.getItem('my-name') || ''; }catch(e){}
-  document.getElementById('homeGreeting').textContent = name ? `أهلاً فيك يا ${name} 👋` : 'أهلاً فيك 👋';
-  const tips = [
-    'لا تؤجل اللي تقدر تعمله اليوم إلى بكرا.',
-    'المذاكرة نص ساعة يوميًا أفضل من ست ساعات بليلة الامتحان.',
-    'اسأل قبل ما تتوه — سؤال بسيط اليوم بيوفرلك وقت كتير بكرا.',
-    'خذ استراحة ٥ دقايق كل ٤٥ دقيقة مذاكرة، بيرجع تركيزك أقوى.',
-    'شارك ملخصك مع زملائك — التعليم اللي تشاركه بيرسخ أكتر بذاكرتك.',
-    'راجع المواعيد كل يوم صبح، حتى لو دقيقة وحدة.'
-  ];
-  const dayIndex = Math.floor(Date.now() / 86400000) % tips.length;
-  document.getElementById('tipOfDay').textContent = tips[dayIndex];
-}
-initHome();
-
-function currentScopeFields(){
-  return { track: currentTrack, year: currentTrack === 'general' ? null : currentYear, semester: currentTrack === 'general' ? null : currentSemester };
-}
-
-function currentOwnerFields(){
-  if(!currentUser) throw new Error('يجب تسجيل الدخول أولاً.');
-  return { ownerUid: currentUser.uid, ownerEmail: currentUser.email || '' };
-}
-function isOwner(item){ return !!currentUser && item && item.ownerUid === currentUser.uid; }
-
-function scopeFieldsFor(prefix){
-  if(currentTrack === 'general') return { track: 'general', year: null, semester: null };
-  return { track: currentTrack, year: document.getElementById(prefix + '-year').value, semester: document.getElementById(prefix + '-sem').value };
-}
-
-async function addSummary(btn){
-  if(!currentUser) return alert('سجّل الدخول أولاً حتى يصبح المنشور مرتبطًا بحسابك.');
-  const subject = document.getElementById('s-subject').value.trim();
-  const title = document.getElementById('s-title').value.trim();
-  const content = document.getElementById('s-content').value.trim();
-  const name = document.getElementById('s-name').value.trim();
-  const video = document.getElementById('s-video').value.trim();
-  if(!subject || !title || !content) return alert('عبّي المادة والعنوان والمحتوى قبل النشر.');
-  if(btn) btn.disabled = true;
-  try{
-    await db.collection('summaries').add(Object.assign({ subject, title, content, video, name: name || (currentUser.email || 'طالب'), date: Date.now() }, scopeFieldsFor('s'), currentOwnerFields()));
-    document.getElementById('s-title').value = '';
-    document.getElementById('s-content').value = '';
-    document.getElementById('s-video').value = '';
-    rememberName(name);
-    registerCourseIfNew(currentTrack, subject);
-  }catch(err){ showError('تعذر نشر الملخص، تأكد من الاتصال بالإنترنت.'); }
-  if(btn) btn.disabled = false;
-}
-
-async function addDeadline(btn){
-  if(!currentUser) return alert('سجّل الدخول أولاً حتى يصبح المنشور مرتبطًا بحسابك.');
-  const subject = document.getElementById('d-subject').value.trim();
-  const title = document.getElementById('d-title').value.trim();
-  const type = document.getElementById('d-type').value;
-  const date = document.getElementById('d-date').value;
-  const notes = document.getElementById('d-notes').value.trim();
-  const name = document.getElementById('d-name').value.trim();
-  if(!subject || !title || !date) return alert('عبّي المادة والعنوان والتاريخ قبل الإضافة.');
-  if(btn) btn.disabled = true;
-  try{
-    await db.collection('deadlines').add(Object.assign({ subject, title, type, date, notes, name: name || (currentUser.email || 'طالب') }, scopeFieldsFor('d'), currentOwnerFields()));
-    document.getElementById('d-title').value = '';
-    document.getElementById('d-notes').value = '';
-    rememberName(name);
-  }catch(err){ showError('تعذر إضافة الموعد، تأكد من الاتصال بالإنترنت.'); }
-  if(btn) btn.disabled = false;
-}
-
-async function addQuestion(btn){
-  if(!currentUser) return alert('سجّل الدخول أولاً حتى يصبح المنشور مرتبطًا بحسابك.');
-  const subject = document.getElementById('q-subject').value.trim();
-  const question = document.getElementById('q-question').value.trim();
-  const name = document.getElementById('q-name').value.trim();
-  if(!subject || !question) return alert('عبّي المادة والسؤال قبل النشر.');
-  if(btn) btn.disabled = true;
-  try{
-    await db.collection('questions').add(Object.assign({ subject, question, answer: '', name: name || (currentUser.email || 'طالب'), date: Date.now() }, scopeFieldsFor('q'), currentOwnerFields()));
-    document.getElementById('q-question').value = '';
-    rememberName(name);
-  }catch(err){ showError('تعذر نشر السؤال، تأكد من الاتصال بالإنترنت.'); }
-  if(btn) btn.disabled = false;
-}
-
-async function removeItem(list, id){
-  const item = (state[list] || []).find(i => i.id === id);
-  if(!currentUser) return alert('سجّل الدخول أولاً.');
-  if(!isOwner(item)) return alert('هذا المنشور ليس ملكًا لحسابك.');
-  if(!confirm('حذف هذا المنشور؟')) return;
-  try{ await db.collection(list).doc(id).delete(); }
-  catch(err){ alert('تعذر الحذف، تأكد من الاتصال بالإنترنت.'); }
-}
-
-async function editItem(list, id){
-  const item = (state[list] || []).find(i => i.id === id);
-  if(!currentUser) return alert('سجّل الدخول أولاً.');
-  if(!isOwner(item)) return alert('هذا المنشور ليس ملكًا لحسابك.');
-  if(list === 'summaries'){
-    const title = prompt('عنوان الملخص:', item.title || ''); if(title === null) return;
-    const content = prompt('محتوى الملخص:', item.content || ''); if(content === null) return;
-    const video = prompt('رابط المحاضرة (اختياري):', item.video || ''); if(video === null) return;
-    if(!title.trim() || !content.trim()) return alert('العنوان والمحتوى مطلوبان.');
-    try{ await db.collection(list).doc(id).update({title:title.trim(),content:content.trim(),video:video.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); }
-    catch(err){ alert('تعذر تعديل الملخص.'); }
-  } else if(list === 'deadlines'){
-    const title = prompt('عنوان الموعد/الاختبار:', item.title || ''); if(title === null) return;
-    const date = prompt('التاريخ YYYY-MM-DD:', item.date || ''); if(date === null) return;
-    const notes = prompt('ملاحظات:', item.notes || ''); if(notes === null) return;
-    if(!title.trim() || !date.trim()) return alert('العنوان والتاريخ مطلوبان.');
-    try{ await db.collection(list).doc(id).update({title:title.trim(),date:date.trim(),notes:notes.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); }
-    catch(err){ alert('تعذر تعديل الموعد.'); }
-  } else if(list === 'questions'){
-    const question = prompt('السؤال:', item.question || ''); if(question === null) return;
-    if(!question.trim()) return alert('السؤال مطلوب.');
-    try{ await db.collection(list).doc(id).update({question:question.trim(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()}); }
-    catch(err){ alert('تعذر تعديل السؤال.'); }
-  }
-}
-
-async function answerQuestion(id){
-  const q = state.questions.find(i => i.id === id);
-  if(!q) return;
-  // الإجابة ليست ملكية المنشور؛ لكن تعديل/إضافة الإجابة متاح حاليًا للطالب المسجل.
-  if(!currentUser) return alert('سجّل الدخول أولاً.');
-  const ans = prompt('اكتب الإجابة:', q.answer || '');
-  if(ans === null) return;
-  try{ await db.collection('questions').doc(id).update({ answer: ans.trim() }); }
-  catch(err){ alert('تعذر حفظ الإجابة، تأكد من الاتصال بالإنترنت.'); }
-}
-
-function daysUntil(dateStr){
-  const today = new Date(); today.setHours(0,0,0,0);
-  const target = new Date(dateStr);
-  return Math.round((target - today) / 86400000);
-}
-function formatArabicDate(dateStr){
-  const d = new Date(dateStr);
-  return d.toLocaleDateString('ar-EG', { day:'numeric', month:'long' });
-}
-function planDayDate(startDateStr, offset){
-  const d = new Date(startDateStr); d.setHours(0,0,0,0);
-  d.setDate(d.getDate() + offset);
-  return d.toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
-}
-
-function renderAll(){
-  renderSummaries();
-  renderDeadlines();
-  renderQuestions();
-  const total = itemsFor('summaries').length + itemsFor('deadlines').length + itemsFor('questions').length;
-  document.getElementById('totalBadge').textContent = total + ' مساهمة';
-}
-
-function renderSummaries(){
-  const box = document.getElementById('list-summaries');
-  const status = document.getElementById('status-summaries');
-  const items = itemsFor('summaries');
-  document.getElementById('cnt-summaries').textContent = '(' + items.length + ')';
-  if(!loaded){ return; }
-  status.style.display = 'none';
-  if(items.length === 0){
-    box.innerHTML = '<div class="empty">لا يوجد ملخصات بعد لهاد النطاق. كن أول من يضيف ملخص لمادتك.</div>';
-    return;
-  }
-  box.innerHTML = items.map(item => `
-    <div class="card">
-      <div class="top">
-        <div>
-          <span class="subject">${escapeHtml(item.subject)}</span>
-          <h3>${escapeHtml(item.title)}</h3>
-        </div>
-        ${isOwner(item) ? `<div style="display:flex;gap:6px"><button class="btn secondary" onclick="editItem('summaries','${item.id}')">تعديل</button><button class="btn secondary" onclick="removeItem('summaries','${item.id}')">حذف</button></div>` : ''}
-      </div>
-      <p>${escapeHtml(item.content)}</p>
-      ${item.video ? `<p>🎬 <a href="${escapeHtml(item.video)}" target="_blank" rel="noopener" style="color:var(--accent-ink);">رابط المحاضرة</a></p>` : ''}
-      <div class="meta"><span>${escapeHtml(item.name)}</span><span class="date">${formatArabicDate(item.date)}</span></div>
+/* --- المؤقّت --- */
+let T = { sid: null, idx: 0, left: 0, running: false, endAt: 0, iv: null, auto: true };
+function readers(s) { return D.students.filter(x => ['p', 'l'].includes(att(s, x.id))); }
+function allot(s, id) { return (s.times && s.times[id] != null) ? s.times[id] : 90; }
+function vTimer() {
+  if (!D.sessions.length) return `<div class="card"><h2>المؤقّت</h2><p class="mut">أنشئ جلسة أولًا من تبويب «الجلسات».</p></div>`;
+  const sorted = [...D.sessions].sort((a, b) => b.date.localeCompare(a.date));
+  if (!timerSess || !sessById(timerSess)) timerSess = sorted[0].id;
+  const s = sessById(timerSess), rs = readers(s);
+  if (T.sid !== s.id) { pauseTimer(); T = Object.assign(T, { sid: s.id, idx: 0, left: rs[0] ? allot(s, rs[0].id) : 0 }); }
+  if (T.idx >= rs.length) T.idx = Math.max(0, rs.length - 1);
+  const cur = rs[T.idx], nxt = rs[T.idx + 1];
+  const total = Math.round(rs.reduce((a, r) => a + allot(s, r.id), 0) / 60);
+  return `<div class="card"><h3>الجلسة</h3>
+    <select onchange="timerSess=this.value;render()">${sorted.map(x => `<option value="${x.id}" ${x.id === s.id ? 'selected' : ''}>${dfull(x.date)}. ${esc(x.topic || '')}</option>`).join('')}</select>
+    <p class="mut">القرّاء: الحاضرون والمتأخرون في هذه الجلسة.</p></div>
+    <div class="card timer">
+      <div class="mut">${rs.length ? `الدور ${T.idx + 1} من ${rs.length}` : 'لا يوجد قرّاء'}</div>
+      <div style="font-size:30px;font-weight:800;margin:6px 0">${cur ? esc(cur.name) : '—'}</div>
+      <div class="ring" id="ring"><div id="clock">${mmss(T.left)}</div></div>
+      <div class="ctrl"><button onclick="stepT(-1)" ${T.idx <= 0 ? 'disabled' : ''}>⏮</button>
+        <button class="p" id="goBtn" onclick="toggleTimer()" ${cur ? '' : 'disabled'}>${T.running ? '⏸ إيقاف' : '▶ ابدأ'}</button>
+        <button onclick="stepT(1)" ${nxt ? '' : 'disabled'}>⏭</button></div>
+      <div class="ctrl"><button class="s" onclick="adjT(30)">＋</button><span class="mut">30 ثانية</span><button class="s" onclick="adjT(-30)">−</button>
+        <button class="s" style="border:0;background:none" onclick="resetT()">↻ إعادة الوقت</button></div>
+      <hr style="border:0;border-top:1px solid var(--ln)">
+      <div class="row sp"><span>${nxt ? 'التالي: ' + esc(nxt.name) : 'لا يوجد قارئ تالٍ'}</span>
+        <label class="row" style="margin:0"><input type="checkbox" style="width:22px;height:22px" ${T.auto ? 'checked' : ''} onchange="T.auto=this.checked"> الانتقال التلقائي</label></div>
     </div>
-  `).join('');
-}
-
-function renderDeadlines(){
-  const box = document.getElementById('list-deadlines');
-  const status = document.getElementById('status-deadlines');
-  const items = itemsFor('deadlines');
-  document.getElementById('cnt-deadlines').textContent = '(' + items.length + ')';
-  if(!loaded){ return; }
-  status.style.display = 'none';
-  if(items.length === 0){
-    box.innerHTML = '<div class="empty">لا فيه مواعيد مسجلة لهاد النطاق. أضف أول موعد تسليم أو امتحان.</div>';
-    return;
-  }
-  const sorted = [...items].sort((a,b) => new Date(a.date) - new Date(b.date));
-  box.innerHTML = sorted.map(item => {
-    const dleft = daysUntil(item.date);
-    let cls = '';
-    let when;
-    if(dleft < 0){ cls = 'done'; when = 'انتهى'; }
-    else if(dleft === 0){ cls = 'urgent'; when = 'اليوم'; }
-    else if(dleft <= 2){ cls = 'urgent'; when = 'خلال ' + dleft + ' يوم'; }
-    else if(dleft <= 7){ cls = 'soon'; when = 'خلال ' + dleft + ' أيام'; }
-    else { when = 'خلال ' + dleft + ' يوم'; }
-    return `
-    <div class="card ${cls}">
-      <div class="top">
-        <div>
-          <span class="subject">${escapeHtml(item.subject)} · ${escapeHtml(item.type)}</span>
-          <h3>${escapeHtml(item.title)}</h3>
-        </div>
-        ${isOwner(item) ? `<div style="display:flex;gap:6px"><button class="btn secondary" onclick="editItem('deadlines','${item.id}')">تعديل</button><button class="btn secondary" onclick="removeItem('deadlines','${item.id}')">حذف</button></div>` : ''}
-      </div>
-      ${item.notes ? `<p>${escapeHtml(item.notes)}</p>` : ''}
-      <div class="meta"><span>${escapeHtml(item.name)} · ${when}</span><span class="date">${formatArabicDate(item.date)}</span></div>
+    <div class="card"><h2>توزيع الوقت</h2><label>وقت القراءة الكلي بالدقائق</label>
+      <div class="row"><input id="totMin" type="number" min="1" value="${total || 30}" style="flex:1"><button class="p" onclick="distribute()">وزّع بالتساوي</button></div></div>
+    <div class="card"><div class="row" style="margin-bottom:10px"><h2 style="margin:0">القرّاء</h2><span class="badge">${rs.length}</span></div>
+    ${rs.map((r, i) => `<div class="rd ${i === T.idx ? 'cur' : ''}"><div class="num">${i + 1}</div>
+      <div class="grow" onclick="T.idx=${i};T.left=${allot(s, r.id)};T.running=false;clearInterval(T.iv);render()"><b>${esc(r.name)}</b><div class="mut">قرأ ${mmss((s.read || {})[r.id] || 0)}</div></div>
+      <button class="s" onclick="adjAllot('${r.id}',30)">＋</button><span class="ti">${mmss(allot(s, r.id))}</span><button class="s" onclick="adjAllot('${r.id}',-30)">−</button></div>`).join('')}
     </div>`;
-  }).join('');
+}
+function tickUI() {
+  const el = $('clock'); if (!el) return;
+  el.textContent = mmss(T.left);
+  const s = sessById(T.sid), rs = s ? readers(s) : [], cur = rs[T.idx];
+  const tot = cur ? allot(s, cur.id) : 1, frac = Math.min(1, Math.max(0, T.left / (tot || 1)));
+  const red = T.left <= 10 && T.running;
+  $('ring').style.background = `conic-gradient(${red ? '#c0334a' : '#115e59'} ${frac * 360}deg,#d9e2e0 0)`;
+}
+function recordRead(s, id) { const used = allot(s, id) - T.left; (s.read = s.read || {})[id] = Math.max(0, Math.round(used)); save(); }
+function toggleTimer() { T.running ? pauseTimer(true) : startTimer(); }
+function startTimer() {
+  const s = sessById(T.sid), cur = readers(s)[T.idx]; if (!cur) return;
+  if (T.left <= 0) T.left = allot(s, cur.id);
+  T.running = true; T.endAt = Date.now() + T.left * 1000;
+  clearInterval(T.iv);
+  T.iv = setInterval(() => {
+    T.left = Math.max(0, (T.endAt - Date.now()) / 1000);
+    tickUI();
+    if (T.left <= 0) finishTurn();
+  }, 200);
+  const b = $('goBtn'); if (b) b.textContent = '⏸ إيقاف';
+  try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => { }); } catch (e) { }
+}
+function pauseTimer(rec) {
+  if (!T.running) return;
+  T.left = Math.max(0, (T.endAt - Date.now()) / 1000);
+  T.running = false; clearInterval(T.iv);
+  const s = sessById(T.sid), cur = s && readers(s)[T.idx]; if (rec && cur) recordRead(s, cur.id);
+  if (tab === 'timer') render();
+}
+function beep() {
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300]); const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value = 880; g.gain.value = .3; o.start(); setTimeout(() => { o.stop(); c.close(); }, 600); } catch (e) { }
+}
+function finishTurn() {
+  clearInterval(T.iv); T.running = false; beep();
+  const s = sessById(T.sid), rs = readers(s), cur = rs[T.idx];
+  T.left = 0; if (cur) recordRead(s, cur.id);
+  if (T.auto && rs[T.idx + 1]) { T.idx++; T.left = allot(s, rs[T.idx].id); render(); startTimer(); }
+  else { toast('انتهى الوقت'); render(); }
+}
+function stepT(d) {
+  const s = sessById(T.sid), rs = readers(s), ni = T.idx + d; if (ni < 0 || ni >= rs.length) return;
+  pauseTimer(true); T.idx = ni; T.left = allot(s, rs[ni].id); render();
+}
+function adjT(d) { T.left = Math.max(0, T.left + d); if (T.running) T.endAt += d * 1000; tickUI(); }
+function resetT() { const s = sessById(T.sid), cur = readers(s)[T.idx]; if (!cur) return; pauseTimer(); T.left = allot(s, cur.id); render(); }
+function adjAllot(id, d) {
+  const s = sessById(T.sid); (s.times = s.times || {})[id] = Math.max(30, allot(s, id) + d);
+  const cur = readers(s)[T.idx]; if (cur && cur.id === id && !T.running) T.left = allot(s, id);
+  save(); render();
+}
+function distribute() {
+  const s = sessById(T.sid), rs = readers(s), m = +$('totMin').value; if (!rs.length || !m) return;
+  const each = Math.max(30, Math.round(m * 60 / rs.length / 30) * 30);
+  s.times = {}; rs.forEach(r => s.times[r.id] = each);
+  pauseTimer(); T.left = allot(s, (rs[T.idx] || rs[0]).id); save(); toast('وُزّع الوقت: ' + mmss(each) + ' لكل قارئ'); render();
 }
 
-function renderQuestions(){
-  const box = document.getElementById('list-questions');
-  const status = document.getElementById('status-questions');
-  const items = itemsFor('questions');
-  document.getElementById('cnt-questions').textContent = '(' + items.length + ')';
-  if(!loaded){ return; }
-  status.style.display = 'none';
-  if(items.length === 0){
-    box.innerHTML = '<div class="empty">بنك الأسئلة فاضي لهاد النطاق. اسأل أول سؤال ليستفيد الكل.</div>';
-    return;
+/* --- الطلاب --- */
+function vStudents() {
+  return `<div class="card"><h2>رابط الطلاب</h2>
+    <p class="mut">أرسل هذا الرابط مع اسم كل طالب ورمزه. يدخل الطالب باسمه ورمزه ولا يرى إلا بياناته.</p>
+    <input dir="ltr" readonly value="${esc(studentLink())}" onclick="this.select()">
+    <div class="row" style="margin-top:10px"><button class="s" onclick="copyText(studentLink(),'تم نسخ الرابط')">نسخ الرابط</button></div></div>
+  <div class="card"><h2>إعدادات Firebase</h2>
+    <label>رابط قاعدة البيانات (Realtime Database)</label>
+    <input dir="ltr" placeholder="https://اسم-المشروع-default-rtdb.firebaseio.com" value="${esc(D.fbUrl)}" onchange="D.fbUrl=this.value.trim();save();render()">
+    <label>مفتاح الويب (Web API Key)</label>
+    <input dir="ltr" value="${esc(D.fbKey)}" onchange="D.fbKey=this.value.trim();save()">
+    <label>بريد حساب المعلّم في Firebase</label>
+    <input dir="ltr" type="email" value="${esc(D.fbEmail)}" onchange="D.fbEmail=this.value.trim();save()">
+    <label>كلمة سر الحساب</label>
+    <input dir="ltr" type="password" value="${esc(D.fbPass)}" onchange="D.fbPass=this.value;save()">
+    <div class="row" style="margin-top:12px"><button class="p" onclick="trySync(true)">☁ نسخ البيانات إلى Firebase</button></div></div>
+  <div class="card"><h2>إضافة طلاب</h2><p class="mut">اسم في كل سطر. يُنشأ لكل طالب رمز من 4 أرقام.</p>
+    <textarea id="newNames" placeholder="أحمد محمد&#10;خالد علي"></textarea>
+    <div style="margin-top:12px"><button class="p" onclick="addStudents()">إضافة</button></div></div>
+  <div class="row" style="margin:6px 4px 10px"><h2 style="margin:0">الطلاب</h2><span class="badge">${D.students.length}</span>
+    <button class="s" style="margin-inline-start:auto" onclick="exportReport()">تقرير الدورة</button></div>
+  ${D.students.map(st => `<div class="card"><div class="row"><div class="grow"><label style="margin-top:0">الاسم</label><input value="${esc(st.name)}" onchange="renameStu('${st.id}',this.value)"></div>
+    <div style="width:110px"><label style="margin-top:0">الرمز</label><input value="${st.code}" readonly></div></div>
+    <div class="row sp" style="margin-top:12px"><span class="mut">الحضور ${stuPct(st.id)}%</span>
+    <div class="row"><button class="s" onclick="copyLogin('${st.id}')">نسخ بيانات الدخول</button><button class="s" onclick="delStu('${st.id}')">🗑</button></div></div></div>`).join('')}
+  <div class="card"><h2>بيانات الدورة</h2>
+    <label>اسم الدورة</label><input value="${esc(D.course)}" onchange="D.course=this.value;save();updateStatus()">
+    <label>اسم المعلّم</label><input value="${esc(D.teacher)}" onchange="D.teacher=this.value;save();updateStatus()"></div>
+  <div class="card"><h2>كلمة سر المعلّم</h2>
+    <label>الحالية</label><input id="pwOld" type="password">
+    <label>الجديدة (8 أحرف على الأقل)</label><input id="pwNew" type="password">
+    <label>أعد كتابة الجديدة</label><input id="pwNew2" type="password">
+    <div style="margin-top:14px"><button class="p" onclick="changePass()">تغيير كلمة السر</button></div></div>`;
+}
+function newCode() { let c; do { c = String(Math.floor(1000 + Math.random() * 9000)); } while (D.students.some(s => s.code === c)); return c; }
+function addStudents() {
+  const names = $('newNames').value.split('\n').map(x => x.trim()).filter(Boolean);
+  if (!names.length) return;
+  names.forEach(n => D.students.push({ id: uid(), name: n, code: newCode() }));
+  save(); toast('أُضيف ' + names.length + ' طالب'); render();
+}
+function renameStu(id, v) { stuById(id).name = v.trim() || stuById(id).name; save(); }
+function delStu(id) { if (confirm('حذف الطالب؟')) { D.students = D.students.filter(s => s.id !== id); save(); render(); } }
+function studentLink() {
+  const base = location.origin + location.pathname.replace(/index\.html$/, '');
+  return (D.fbUrl && !D.fbUrl.includes('tahil-app-default-rtdb')) ? base + '?db=' + encodeURIComponent(D.fbUrl.replace(/\/+$/, '')) : base;
+}
+function copyText(txt, ok) {
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast(ok || 'تم النسخ'), () => prompt('انسخ:', txt));
+}
+function copyLogin(id) {
+  const st = stuById(id);
+  copyText(`الرابط: ${studentLink()}\nالاسم: ${st.name}\nالرمز: ${st.code}`, 'تم نسخ بيانات الدخول');
+}
+function exportReport() {
+  const rows = D.students.map(st => { const c = { p: 0, a: 0, l: 0, e: 0 }; D.sessions.forEach(s => c[att(s, st.id)]++);
+    return `<tr><td>${esc(st.name)}</td><td>${c.p}</td><td>${c.a}</td><td>${c.l}</td><td>${c.e}</td><td>${stuPct(st.id)}%</td></tr>`; }).join('');
+  printHTML(`<h1>${esc(D.course)}</h1><p>المعلّم: ${esc(D.teacher)} — عدد الجلسات: ${D.sessions.length}</p>
+    <table><tr><th>الطالب</th><th>حاضر</th><th>غائب</th><th>متأخر</th><th>بعذر</th><th>النسبة</th></tr>${rows}</table>`);
+}
+function printHTML(html) {
+  let el = $('printArea'); if (!el) { el = document.createElement('div'); el.id = 'printArea'; document.body.appendChild(el); }
+  el.innerHTML = html; document.body.classList.add('printing'); window.print();
+  setTimeout(() => document.body.classList.remove('printing'), 800);
+}
+
+/* --- صفحة الطالب --- */
+function vStudent() {
+  if (!D.students.length) return `<div class="card"><p class="mut">لا يوجد طلاب بعد.</p></div>`;
+  if (!viewStudent || !stuById(viewStudent)) viewStudent = D.students[0].id;
+  const st = stuById(viewStudent), c = { p: 0, a: 0, l: 0, e: 0 };
+  D.sessions.forEach(s => c[att(s, st.id)]++);
+  const pct = stuPct(st.id), sorted = [...D.sessions].sort((a, b) => b.date.localeCompare(a.date));
+  const bx = (k, bg, col) => `<div class="stat" style="background:${bg};color:${col}"><b>${c[k]}</b>${ST[k]}</div>`;
+  return `<div class="card"><h3>اعرض صفحة الطالب كما يراها</h3><select onchange="viewStudent=this.value;render()">${D.students.map(x => `<option value="${x.id}" ${x.id === st.id ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div class="card"><div class="pct" style="background:conic-gradient(#115e59 ${pct * 3.6}deg,#d9e2e0 0)"><div>${pct}%</div></div>
+    <p class="mut" style="text-align:center;margin:4px 0">نسبة الحضور</p>
+    <h2 style="font-size:24px">${esc(st.name)}</h2>
+    <div class="stats">${bx('p', 'var(--ok)', 'var(--okt)')}${bx('a', 'var(--bad)', 'var(--badt)')}${bx('l', 'var(--late)', 'var(--latet)')}${bx('e', 'var(--exc)', 'var(--exct)')}</div>
+    <button class="p" onclick="window.print()">⬇ تصدير PDF</button></div>
+  <div class="row" style="margin:6px 4px 10px"><h2 style="margin:0">جلسات الدورة</h2><span class="badge">${D.sessions.length}</span></div>
+  ${sorted.map(s => { const p = dparts(s.date), a = att(s, st.id), tn = (s.tnotes || {})[st.id], rd = (s.read || {})[st.id];
+    return `<div class="card"><div class="sess"><div class="date"><b>${p.d}</b><span>${p.m}</span></div><div class="grow">
+      <span class="tag st-${a}">${ST[a]}</span><div style="margin:6px 0"><b>${dfull(s.date)}</b></div>
+      ${tn ? `<div class="note"><b>ملاحظة المعلّم</b><br>${esc(tn)}</div>` : ''}
+      ${s.notes ? `<div class="mut">ملاحظات الجلسة: ${esc(s.notes)}</div>` : ''}
+      ${rd ? `<div class="mut">وقت قراءتك: ${mmss(rd)}</div>` : ''}</div></div></div>`; }).join('')}`;
+}
+
+/* ---------- الدخول ---------- */
+const QS = new URLSearchParams(location.search);
+const DEFAULT_DB = 'https://tahil-app-default-rtdb.europe-west1.firebasedatabase.app';
+if (QS.get('db')) { try { localStorage.setItem('tahil-db', QS.get('db')); } catch (e) { } }
+const DB = () => (localStorage.getItem('tahil-db') || DEFAULT_DB).replace(/\/+$/, '');
+const SKEY = 'tahil-student-v1';
+let ROLE = localStorage.getItem('tahil-role') || '';
+let loginTab = QS.get('student') ? 'student' : 'teacher';
+let NAMES = null;
+
+function applyTheme() {
+  const t = localStorage.getItem('tahil-theme');
+  const dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.documentElement.classList.toggle('dark', dark);
+  $('themeBtn').textContent = dark ? '☾' : '☀';
+}
+function toggleTheme() { localStorage.setItem('tahil-theme', document.documentElement.classList.contains('dark') ? 'light' : 'dark'); applyTheme(); }
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pw|' + s));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+async function loadNames() {
+  try {
+    const r = await fetch(DB() + '/names.json');
+    NAMES = r.ok ? (await r.json()) || [] : [];
+    localStorage.setItem('tahil-names', JSON.stringify(NAMES));
+  } catch (e) { try { NAMES = JSON.parse(localStorage.getItem('tahil-names') || '[]'); } catch (_) { NAMES = []; } }
+  if (!ROLE && loginTab === 'student') loginScreen();
+}
+function loginScreen(msg) {
+  ROLE = ''; $('nav').style.display = 'none'; $('exitBtn').style.display = 'none';
+  $('hCourse').textContent = D.course; $('hTeacher').textContent = D.teacher ? 'المعلّم: ' + D.teacher : '';
+  $('net').textContent = ''; $('syncSt').textContent = '';
+  let body;
+  if (loginTab === 'teacher') {
+    body = D.passHash
+      ? `<p class="mut">أدخل كلمة سر المعلّم.</p><label>كلمة السر</label><input id="lgP1" type="password" autocomplete="current-password">`
+      : `<p class="mut">أول استخدام: اختر كلمة سر للمعلّم (8 أحرف على الأقل).</p><label>كلمة السر الجديدة</label><input id="lgP1" type="password"><label>أعد كتابتها</label><input id="lgP2" type="password">`;
+    body += `${msg ? `<div class="err">${msg}</div>` : ''}<div style="margin-top:14px"><button class="p" style="width:100%" onclick="teacherLogin()">دخول كمعلّم</button></div>`;
+  } else {
+    if (NAMES === null) { NAMES = undefined; loadNames(); }
+    const opts = (NAMES || []).map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('');
+    body = `<p class="mut">اختر اسمك وأدخل الرمز الذي أعطاك إياه معلّم الدورة.</p>
+      <label>الاسم</label><select id="lgName"><option value="">${NAMES === undefined ? 'جارٍ تحميل الأسماء…' : 'اختر اسمك'}</option>${opts}</select>
+      <label>الرمز</label><input id="lgCode" inputmode="numeric" maxlength="4" placeholder="مثال: 4821" autocomplete="off">
+      ${msg ? `<div class="err">${msg}</div>` : ''}<div style="margin-top:14px"><button class="p" style="width:100%" onclick="studentLogin()">دخول كطالب</button></div>`;
   }
-  box.innerHTML = items.map(item => `
-    <div class="card ${item.answer ? 'done' : ''}">
-      <div class="top">
-        <div>
-          <span class="subject">${escapeHtml(item.subject)}</span>
-          <h3>${escapeHtml(item.question)}</h3>
-        </div>
-        ${isOwner(item) ? `<div style="display:flex;gap:6px"><button class="btn secondary" onclick="editItem('questions','${item.id}')">تعديل</button><button class="btn secondary" onclick="removeItem('questions','${item.id}')">حذف</button></div>` : ''}
-      </div>
-      ${item.answer ? `<p>${escapeHtml(item.answer)}</p>` : ''}
-      <div class="meta">
-        <span>${escapeHtml(item.name)} · ${formatArabicDate(item.date)}</span>
-        <button class="qa-toggle" onclick="answerQuestion('${item.id}')">${item.answer ? 'تعديل الإجابة' : 'أضف إجابة'}</button>
-      </div>
-    </div>
-  `).join('');
+  $('app').innerHTML = `<div class="card"><h2>تسجيل الدخول</h2><p class="mut">اختر طريقة الدخول.</p>
+    <div class="seg"><button class="${loginTab === 'student' ? 'on' : ''}" onclick="loginTab='student';loginScreen()">طالب</button><button class="${loginTab === 'teacher' ? 'on' : ''}" onclick="loginTab='teacher';loginScreen()">معلّم</button></div>${body}</div>
+    <div class="card"><h2>الصلاحيات</h2>
+    <p><b style="color:var(--g)">المعلّم</b> تسجيل الحضور والغياب والملاحظات، ومؤقّت القراءة، وإدارة الطلاب، وتقارير PDF.</p>
+    <p><b style="color:var(--g)">الطالب</b> عرض حضوره وملاحظاته وتصدير ملف PDF خاص به، دون أي تعديل.</p></div>`;
+}
+async function teacherLogin() {
+  const p1 = $('lgP1').value;
+  if (!D.passHash) {
+    if (p1.length < 8) return loginScreen('كلمة السر 8 أحرف على الأقل');
+    if (p1 !== $('lgP2').value) return loginScreen('كلمتا السر غير متطابقتين');
+    D.passHash = await sha(p1); save(false);
+  } else if (await sha(p1) !== D.passHash) return loginScreen('كلمة السر غير صحيحة');
+  ROLE = 'teacher'; localStorage.setItem('tahil-role', 'teacher'); startTeacher();
+}
+async function changePass() {
+  const o = $('pwOld').value, n = $('pwNew').value, n2 = $('pwNew2').value;
+  if (await sha(o) !== D.passHash) return toast('كلمة السر الحالية غير صحيحة');
+  if (n.length < 8) return toast('الجديدة 8 أحرف على الأقل');
+  if (n !== n2) return toast('كلمتا السر غير متطابقتين');
+  D.passHash = await sha(n); save(false); toast('تم تغيير كلمة السر'); render();
+}
+function startTeacher() { $('nav').style.display = ''; $('exitBtn').style.display = ''; tab = 'sessions'; render(); trySync(); }
+function logout() {
+  if (ROLE === 'teacher') pauseTimer(); else localStorage.removeItem(SKEY);
+  localStorage.removeItem('tahil-role'); ROLE = ''; NAMES = null; loginScreen();
 }
 
-function escapeHtml(str){
-  const div = document.createElement('div');
-  div.textContent = str == null ? '' : String(str);
-  return div.innerHTML;
+/* ---------- وضع الطالب ---------- */
+async function studentLogin() {
+  const i = $('lgName').value, code = $('lgCode').value.trim();
+  if (i === '' || code.length !== 4) return loginScreen('اختر اسمك وأدخل الرمز (4 أرقام)');
+  const name = NAMES[+i];
+  if (!navigator.onLine) return loginScreen('تحتاج اتصالًا بالإنترنت لأول دخول');
+  try {
+    const r = await fetch(DB() + '/pub/' + await studentKey(name, code) + '.json');
+    const data = r.ok ? await r.json() : null;
+    if (!data) return loginScreen('الاسم أو الرمز غير صحيح');
+    const c = { name, code, data };
+    localStorage.setItem(SKEY, JSON.stringify(c)); ROLE = 'student'; localStorage.setItem('tahil-role', 'student');
+    $('exitBtn').style.display = ''; studentPage(c);
+  } catch (e) { loginScreen('تعذّر الاتصال، حاول مجددًا'); }
+}
+async function studentRefresh(c) {
+  if (!navigator.onLine) return c;
+  try {
+    const r = await fetch(DB() + '/pub/' + await studentKey(c.name, c.code) + '.json');
+    const data = r.ok ? await r.json() : null;
+    if (data) { c.data = data; localStorage.setItem(SKEY, JSON.stringify(c)); }
+  } catch (e) { }
+  return c;
+}
+function studentPage(c) {
+  $('nav').style.display = 'none';
+  const d = c.data, cn = d.counts || { p: 0, a: 0, l: 0, e: 0 };
+  $('hCourse').textContent = d.course || ''; $('hTeacher').textContent = d.teacher ? 'المعلّم: ' + d.teacher : '';
+  $('net').textContent = navigator.onLine ? '● متصل' : '○ بدون إنترنت'; $('syncSt').textContent = '';
+  const bx = (k, bg, col) => `<div class="stat" style="background:${bg};color:${col}"><b>${cn[k]}</b>${ST[k]}</div>`;
+  const ss = [...(d.sessions || [])].sort((a, b) => b.date.localeCompare(a.date));
+  $('app').innerHTML = `<div class="card"><div class="pct" style="background:conic-gradient(#115e59 ${d.pct * 3.6}deg,#d9e2e0 0)"><div>${d.pct}%</div></div>
+    <p class="mut" style="text-align:center;margin:4px 0">نسبة الحضور</p><h2 style="font-size:24px">${esc(d.name)}</h2>
+    <div class="stats">${bx('p', 'var(--ok)', 'var(--okt)')}${bx('a', 'var(--bad)', 'var(--badt)')}${bx('l', 'var(--late)', 'var(--latet)')}${bx('e', 'var(--exc)', 'var(--exct)')}</div>
+    <div class="row"><button class="p s" onclick="window.print()">⬇ تصدير PDF</button><button class="s" onclick="studentSync()">↻ تحديث</button></div></div>
+    <div class="row" style="margin:6px 4px 10px"><h2 style="margin:0">جلسات الدورة</h2><span class="badge">${ss.length}</span></div>
+    ${ss.map(s => { const p = dparts(s.date);
+      return `<div class="card"><div class="sess"><div class="date"><b>${p.d}</b><span>${p.m}</span></div><div class="grow">
+        <span class="tag st-${s.st}">${ST[s.st]}</span><div style="margin:6px 0"><b>${dfull(s.date)}</b></div>
+        ${s.note ? `<div class="note"><b>ملاحظة المعلّم</b><br>${esc(s.note)}</div>` : ''}
+        ${s.notes ? `<div class="mut">ملاحظات الجلسة: ${esc(s.notes)}</div>` : ''}
+        ${s.read ? `<div class="mut">وقت قراءتك: ${mmss(s.read)}</div>` : ''}</div></div></div>`; }).join('')}`;
+}
+async function studentSync() {
+  if (!navigator.onLine) return toast('لا يوجد اتصال، تُعرض آخر بيانات محفوظة');
+  const c = await studentRefresh(JSON.parse(localStorage.getItem(SKEY))); studentPage(c); toast('تم التحديث');
 }
 
-const AI_TITLES = {
-  summarize: 'ملخص من المساعد الذكي',
-  questions: 'أسئلة مراجعة من المساعد الذكي',
-  explain: 'شرح من المساعد الذكي',
-  help: 'مساعدة واجب من المساعد الذكي'
-};
-
-function buildAIPrompt(action, input){
-  const prompts = {
-    summarize: `لخص المحتوى التالي بشكل واضح ومنظم بنقاط، باللغة العربية، لطالب في تكنولوجيا المعلومات:\n\n${input}`,
-    questions: `بناءً على المحتوى التالي، ولّد 5 أسئلة مراجعة متنوعة مع إجابة مختصرة لكل سؤال، باللغة العربية:\n\n${input}`,
-    explain: `اشرح المفهوم أو النص التالي بطريقة مبسطة وواضحة لطالب جامعي في تكنولوجيا المعلومات، مع مثال بسيط إن أمكن، باللغة العربية:\n\n${input}`,
-    help: `طالب تكنولوجيا معلومات محتاج يفهم كيف يحل هاد السؤال أو الواجب. اشرحله طريقة التفكير والخطوات، بدون ما تعطيه الحل النهائي الجاهز مباشرة، باللغة العربية:\n\n${input}`
-  };
-  return prompts[action] || prompts.explain;
-}
-
-function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
-
-async function callGemini(parts, maxTokens, options = {}){
-  if(!GEMINI_API_KEY || GEMINI_API_KEY === "PASTE_YOUR_GEMINI_API_KEY_HERE"){
-    throw new Error('المطوّر لسا ما حط مفتاح API تعت Google AI Studio بالكود. لازم ينحط قبل ما تشتغل هاي الميزة.');
-  }
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
-  const body = JSON.stringify({
-    contents: [{ parts }],
-    generationConfig: {
-      maxOutputTokens: maxTokens,
-      ...(options.responseMimeType ? { responseMimeType: options.responseMimeType } : {})
-    }
-  });
-
-  const attempts = [0, 1500, 3500]; // محاولة فورية، وبعدها محاولتين بفاصل زمني لو النموذج مشغول
-  let lastErr = null;
-  for(let i = 0; i < attempts.length; i++){
-    if(attempts[i] > 0) await sleep(attempts[i]);
-    try{
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body
-      });
-      if(response.status === 503 || response.status === 429){
-        lastErr = new Error('الخادم مشغول حالياً (طلب كتير على النموذج)، وهاد وضع مؤقت وبينحل عادة خلال ثواني.');
-        continue; // جرب مرة ثانية
-      }
-      if(!response.ok){
-        let detail = '';
-        try{ const errBody = await response.json(); detail = errBody?.error?.message || JSON.stringify(errBody); }catch(e){ detail = await response.text().catch(() => ''); }
-        if(response.status === 400) throw new Error(`طلب غير صالح من Gemini (400)${detail ? ' — ' + detail : ''}`);
-        if(response.status === 401 || response.status === 403) throw new Error(`مفتاح Gemini غير صالح أو غير مسموح له باستخدام API (${response.status}). أنشئ مفتاحاً جديداً من Google AI Studio ثم ضعه في GEMINI_API_KEY.`);
-        if(response.status === 404) throw new Error(`نموذج Gemini غير متاح بهذا الاسم (${GEMINI_MODEL}).`);
-        if(response.status === 429) { lastErr = new Error('تم تجاوز حد الطلبات في Gemini مؤقتاً. انتظر قليلاً ثم حاول مرة أخرى.'); continue; }
-        throw new Error(`رمز الخطأ ${response.status}${detail ? ' — ' + detail : ''}`);
-      }
-      const data = await response.json();
-      const blockReason = data.promptFeedback && data.promptFeedback.blockReason;
-      if(blockReason) throw new Error('المحتوى انحجب من فلتر الأمان (' + blockReason + ')، جرب تصيغ طلبك بشكل مختلف.');
-      const cand = data.candidates && data.candidates[0];
-      const text = (cand && cand.content && cand.content.parts || []).map(p => p.text || '').join('\n').trim();
-      if(!text) throw new Error('الرد وصل فاضي من المساعد.');
-      return text;
-    }catch(err){
-      if(err.message && err.message.includes('رمز الخطأ')) throw err; // خطأ حقيقي، ما في داعي نعيد المحاولة
-      lastErr = err;
-    }
-  }
-  throw lastErr || new Error('تعذر التواصل مع المساعد بعد كذا محاولة.');
-}
-
-async function askAI(){
-  const action = document.getElementById('ai-action').value;
-  const subject = document.getElementById('ai-subject').value.trim();
-  const input = document.getElementById('ai-input').value.trim();
-  const fileInput = document.getElementById('ai-file');
-  const hasFiles = fileInput.files && fileInput.files.length > 0;
-  if(!input && !hasFiles) return alert('اكتب المحتوى أو ارفق صور المحاضرة قبل ما تسأل المساعد.');
-
-  const status = document.getElementById('ai-status');
-  const resultBox = document.getElementById('ai-result');
-  resultBox.style.display = 'none';
-  status.style.display = 'block';
-  status.classList.remove('error');
-
-  let fileBlocks = [];
-  if(hasFiles){
-    status.textContent = 'جاري قراءة الصور...';
-    try{
-      fileBlocks = await readFilesAsBlocks(fileInput);
-    }catch(err){
-      status.textContent = err.message || 'تعذرت قراءة الملفات، جرب مرة ثانية.';
-      status.classList.add('error');
-      return;
-    }
-  }
-
-  status.textContent = 'المساعد شغال...';
-
-  const basePrompt = buildAIPrompt(action, input || '(المحتوى موجود بالصور المرفقة)');
-  const promptText = fileBlocks.length
-    ? basePrompt + '\n\nالصور أو الملفات المرفقة هي محاضرة مصورة — اعتمد عليها كمصدر أساسي للمحتوى.'
-    : basePrompt;
-  const parts = fileBlocks.length ? [...fileBlocks, { text: promptText }] : [{ text: promptText }];
-
-  try{
-    const text = await callGemini(parts, 2048);
-    lastAIResult = { subject: subject || 'عام', title: AI_TITLES[action] || 'من المساعد الذكي', content: text };
-    document.getElementById('ai-result-card').innerHTML = `<p>${escapeHtml(text)}</p>`;
-    status.style.display = 'none';
-    resultBox.style.display = 'block';
-  }catch(err){
-    status.textContent = 'صار في مشكلة بالتواصل مع المساعد: ' + (err.message || 'خطأ غير معروف');
-    status.classList.add('error');
-  }
-}
-
-async function saveAIResultAsSummary(){
-  if(!currentUser) return alert('سجّل الدخول أولاً لحفظ النتيجة كملخص.');
-  if(!lastAIResult) return;
-  try{
-    await db.collection('summaries').add(Object.assign({
-      subject: lastAIResult.subject, title: lastAIResult.title,
-      content: lastAIResult.content, name: currentUser.email || 'المساعد الذكي', date: Date.now()
-    }, currentScopeFields(), currentOwnerFields()));
-    alert('انحفظ الملخص بقسم "الملخصات" لنطاقك الحالي.');
-  }catch(err){ alert('تعذر الحفظ، تأكد من الاتصال بالإنترنت.'); }
-}
-
-function readFileAsBase64(file){
-  return new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(r.result.split(',')[1]);
-    r.onerror = () => reject(new Error('read failed'));
-    r.readAsDataURL(file);
-  });
-}
-
-async function readFilesAsBlocks(fileInputEl){
-  const files = Array.from(fileInputEl.files || []);
-  const blocks = [];
-  let totalSize = 0;
-  for(const file of files){
-    const isPdf = file.type === 'application/pdf';
-    const isImage = file.type === 'image/png' || file.type === 'image/jpeg';
-    if(!isPdf && !isImage){
-      throw new Error('نوع ملف غير مدعوم: ' + file.name + ' — بس PDF أو صور PNG/JPG.');
-    }
-    if(file.size > 15 * 1024 * 1024){
-      throw new Error('حجم الملف كبير: ' + file.name + ' (أصغر من ١٥ ميجا لكل ملف)');
-    }
-    totalSize += file.size;
-    if(totalSize > 40 * 1024 * 1024){
-      throw new Error('مجموع حجم الملفات كبير، قلل عدد الصور أو ارفعهم على دفعات.');
-    }
-    const base64Data = await readFileAsBase64(file);
-    blocks.push({ inline_data: { mime_type: file.type, data: base64Data } });
-  }
-  return blocks;
-}
-
-function setupFileNote(inputId, noteId){
-  document.getElementById(inputId).addEventListener('change', function(){
-    const note = document.getElementById(noteId);
-    const files = Array.from(this.files || []);
-    note.textContent = files.length ? 'الملفات المرفقة (' + files.length + '): ' + files.map(f => f.name).join('، ') : '';
-  });
-}
-setupFileNote('p-file', 'p-file-note');
-setupFileNote('ai-file', 'ai-file-note');
-
-async function buildStudyPlan(){
-  const subject = document.getElementById('p-subject').value.trim();
-  const type = document.getElementById('p-type').value;
-  const date = document.getElementById('p-date').value;
-  const topics = document.getElementById('p-topics').value.trim();
-  const hours = document.getElementById('p-hours').value || '1';
-  const fileInput = document.getElementById('p-file');
-  const hasFiles = fileInput.files && fileInput.files.length > 0;
-  if(!subject || !date || (!topics && !hasFiles)) return alert('عبّي المادة وتاريخ الاختبار، ولازم إما تكتب المواضيع أو ترفق صور/كتاب.');
-
-  const daysLeft = daysUntil(date);
-  const status = document.getElementById('plan-status');
-  const resultBox = document.getElementById('plan-result');
-  resultBox.style.display = 'none';
-  status.style.display = 'block';
-  status.classList.remove('error');
-
-  if(daysLeft < 0){
-    status.textContent = 'هاد التاريخ راح، تأكد من تاريخ الاختبار.';
-    status.classList.add('error');
-    return;
-  }
-
-  let fileBlocks = [];
-  if(hasFiles){
-    status.textContent = 'جاري قراءة الملفات...';
-    try{
-      fileBlocks = await readFilesAsBlocks(fileInput);
-    }catch(err){
-      status.textContent = err.message || 'تعذرت قراءة الملفات، جرب مرة ثانية.';
-      status.classList.add('error');
-      return;
-    }
-  }
-
-  status.textContent = 'جاري ترتيب خطة المذاكرة...';
-
-  let promptText = `الطالب عنده اختبار ${type} بمادة "${subject}" بعد ${daysLeft} يوم (بتاريخ ${date}).`;
-  promptText += topics ? `\n\nالمواضيع اللي لازم يغطيها:\n${topics}` : '';
-  promptText += fileBlocks.length ? '\n\nالملفات المرفقة هي صور محاضرات أو كتاب/سلايدات هاد المادة — اعتمد على محتواها وترتيبها بترتيب خطة المذاكرة بحيث تتماشى مع منهج المحاضرات.' : '';
-  promptText += `\n\nيقدر يذاكر هالمادة حوالي ${hours} ساعة باليوم. رتب له خطة مذاكرة يومية مفصلة توزع المواضيع على الأيام المتوفرة بشكل متوازن، وخلي آخر يوم أو يومين قبل الاختبار للمراجعة الشاملة بس بدون مواضيع جديدة.
-
-رجاءً رد فقط بمصفوفة JSON صالحة (بدون أي نص إضافي قبلها أو بعدها، وبدون \`\`\`json)، بهذا الشكل بالضبط:
-[
-  {"day": "اليوم 1", "hours": ${hours}, "focus": "عنوان مختصر ليوم الدراسة", "tasks": ["مهمة 1", "مهمة 2"]},
-  {"day": "اليوم 2", "hours": ${hours}, "focus": "...", "tasks": ["..."]}
-]
-حقل "hours" هو عدد ساعات المذاكرة المقترحة لهاد اليوم بالذات (رقم، ممكن يختلف عن ${hours} حسب حجم المواضيع، وخففه بيومي المراجعة الأخيرة). اكتب كل النصوص داخل الـ JSON باللغة العربية.`;
-
-  const parts = fileBlocks.length ? [...fileBlocks, { text: promptText }] : [{ text: promptText }];
-
-  try{
-    const rawText = await callGemini(parts, 3000, { responseMimeType: "application/json" });
-
-    let days = null;
-    try{
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/^```\s*/,'').replace(/```\s*$/,'').trim();
-      const parsed = JSON.parse(cleaned);
-      if(Array.isArray(parsed) && parsed.length && parsed.every(d => d && d.day)) days = parsed;
-    }catch(e){ days = null; }
-
-    let plainText, cardHtml;
-    if(days){
-      const todayStr = new Date().toISOString().slice(0,10);
-      plainText = days.map((d,i) => `${d.day} — ${planDayDate(todayStr, i)}${d.hours ? ' (' + d.hours + ' ساعة)' : ''}${d.focus ? ' — ' + d.focus : ''}:\n` + (d.tasks || []).map(t => '- ' + t).join('\n')).join('\n\n');
-
-      const rows = days.map((d,i) => `
-        <tr>
-          <td class="plan-date">${escapeHtml(planDayDate(todayStr, i))}</td>
-          <td>${escapeHtml(d.day || '')}</td>
-          <td>${escapeHtml(subject)}</td>
-          <td class="plan-hours">${d.hours ? escapeHtml(String(d.hours)) : '-'}</td>
-          <td>
-            ${d.focus ? `<div class="plan-focus">${escapeHtml(d.focus)}</div>` : ''}
-            <ul>${(d.tasks || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
-          </td>
-        </tr>`).join('');
-
-      cardHtml = `
-        <div class="table-scroll">
-          <table class="plan-table">
-            <thead><tr><th>التاريخ</th><th>اليوم</th><th>المادة</th><th>الساعات</th><th>المهام</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-        <div class="ai-note">📌 نصيحة: خصص وقت مراجعة سريعة كل يومين لربط المواضيع ببعض، وخذ فترات راحة قصيرة بين ساعات المذاكرة عشان تركيزك يضل عالي.</div>`;
-    }else{
-      plainText = rawText;
-      cardHtml = `<p>${escapeHtml(rawText)}</p>`;
-    }
-
-    lastPlanResult = { subject, title: `خطة مذاكرة (${type}) - ${subject}`, content: plainText };
-    lastPlanExam = { subject, title: 'اختبار ' + type + ' - ' + subject, type: 'امتحان', date, notes: '' };
-    document.getElementById('plan-result-card').innerHTML = cardHtml;
-    status.style.display = 'none';
-    resultBox.style.display = 'block';
-  }catch(err){
-    status.textContent = 'صار في مشكلة بالتواصل مع المساعد: ' + (err.message || 'خطأ غير معروف');
-    status.classList.add('error');
-  }
-}
-
-async function savePlanAsSummary(){
-  if(!currentUser) return alert('سجّل الدخول أولاً لحفظ الخطة كملخص.');
-  if(!lastPlanResult) return;
-  try{
-    await db.collection('summaries').add(Object.assign({
-      subject: lastPlanResult.subject, title: lastPlanResult.title,
-      content: lastPlanResult.content, name: currentUser.email || 'المساعد الذكي', date: Date.now()
-    }, currentScopeFields(), currentOwnerFields()));
-    alert('انحفظت خطة المذاكرة بقسم الملخصات.');
-  }catch(err){ alert('تعذر الحفظ، تأكد من الاتصال بالإنترنت.'); }
-}
-
-async function addExamAsDeadline(){
-  if(!currentUser) return alert('سجّل الدخول أولاً لإضافة الموعد إلى حسابك.');
-  if(!lastPlanExam) return;
-  try{
-    await db.collection('deadlines').add(Object.assign({
-      subject: lastPlanExam.subject, title: lastPlanExam.title,
-      type: lastPlanExam.type, date: lastPlanExam.date, notes: lastPlanExam.notes, name: currentUser.email || 'أنت'
-    }, currentScopeFields(), currentOwnerFields()));
-    alert('انضاف الاختبار لقسم المواعيد.');
-  }catch(err){ alert('تعذر الإضافة، تأكد من الاتصال بالإنترنت.'); }
-}
-
-
-// ===== إضافات رفيق الطالب: التقدم + صفحات المواد + الاختبارات + Pomodoro + مدرس ذكي =====
-const PROGRESS_KEY = 'rafiq-course-progress-v1';
-const STUDY_KEY = 'rafiq-study-log-v1';
-let pomodoro = { minutes:25, seconds:0, running:false, mode:'study', interval:null, totalSeconds:25*60 };
-let activeQuiz = null;
-
-function getProgress(){ try{return JSON.parse(localStorage.getItem(PROGRESS_KEY)||'{}')}catch(e){return {}} }
-function setProgress(course,value){ const p=getProgress(); p[course]=Math.max(0,Math.min(100,Number(value)||0)); localStorage.setItem(PROGRESS_KEY,JSON.stringify(p)); renderProgressDashboard(); queueProgressSync(); }
-function getStudyLog(){ try{return JSON.parse(localStorage.getItem(STUDY_KEY)||'[]')}catch(e){return []} }
-function addStudyMinutes(minutes){ if(!minutes) return; const log=getStudyLog(); const today=new Date().toISOString().slice(0,10); log.push({date:today,minutes:Number(minutes)}); const trimmed=log.slice(-500); localStorage.setItem(STUDY_KEY,JSON.stringify(trimmed)); renderStudyStats(); queueStudySync(); }
-
-// ===== مزامنة تقدم الطالب مع حساب Firebase =====
-function studentDoc(){ return currentUser ? db.collection('studentProgress').doc(currentUser.uid) : null; }
-async function loadStudentProgress(){
-  if(!currentUser) return;
-  try{
-    const snap=await studentDoc().get();
-    if(snap.exists){
-      const d=snap.data()||{};
-      if(d.progress && typeof d.progress==='object') localStorage.setItem(PROGRESS_KEY,JSON.stringify(d.progress));
-      if(Array.isArray(d.studyLog)) localStorage.setItem(STUDY_KEY,JSON.stringify(d.studyLog.slice(-500)));
-      if(d.track) localStorage.setItem('my-track',d.track);
-      if(d.year) localStorage.setItem('my-year',d.year);
-      if(d.semester) localStorage.setItem('my-semester',d.semester);
-      currentTrack=localStorage.getItem('my-track')||currentTrack; currentYear=localStorage.getItem('my-year')||currentYear; currentSemester=localStorage.getItem('my-semester')||currentSemester;
-      updateScopeUI();
-    } else { await syncStudentProgress(); }
-    remoteProgressLoaded=true; renderProgressDashboard(); renderStudyStats();
-  }catch(e){ console.warn('تعذر تحميل تقدم الطالب',e); }
-}
-function syncStudentProgress(){
-  if(!currentUser) return Promise.resolve();
-  return studentDoc().set({progress:getProgress(),studyLog:getStudyLog().slice(-500),track:currentTrack,year:currentYear,semester:currentSemester,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-}
-function queueProgressSync(){ if(!currentUser) return; clearTimeout(progressSyncTimer); progressSyncTimer=setTimeout(()=>syncStudentProgress().catch(console.warn),500); }
-function queueStudySync(){ if(!currentUser) return; clearTimeout(studySyncTimer); studySyncTimer=setTimeout(()=>syncStudentProgress().catch(console.warn),500); }
-
-let authMode='login';
-function openAuthModal(){const m=document.getElementById('authModal');m.classList.add('open');m.setAttribute('aria-hidden','false');document.getElementById('authError').textContent='';}
-function closeAuthModal(){const m=document.getElementById('authModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');}
-function toggleAuthMode(){authMode=authMode==='login'?'signup':'login';document.getElementById('authTitle').textContent=authMode==='login'?'حساب الطالب 🔐':'إنشاء حساب طالب 🧑‍🎓';document.getElementById('authSubtitle').textContent=authMode==='login'?'سجّل دخولك لاستعادة تقدمك وساعات مذاكرتك.':'أنشئ حسابًا لتحفظ تقدمك وساعات مذاكرتك في Firebase.';document.getElementById('authSubmit').textContent=authMode==='login'?'تسجيل الدخول':'إنشاء الحساب';document.getElementById('authModeToggle').textContent=authMode==='login'?'ليس لديك حساب؟ إنشاء حساب جديد':'لديك حساب؟ تسجيل الدخول';document.getElementById('authError').textContent='';}
-async function submitAuth(){
-  const email=document.getElementById('authEmail').value.trim(), password=document.getElementById('authPassword').value;
-  const err=document.getElementById('authError'); err.textContent='';
-  if(!email||password.length<6){err.textContent='أدخل بريدًا صحيحًا وكلمة مرور من 6 أحرف على الأقل.';return;}
-  const btn=document.getElementById('authSubmit'); btn.disabled=true; btn.textContent='جاري المعالجة...';
-  try{ if(authMode==='login') await auth.signInWithEmailAndPassword(email,password); else await auth.createUserWithEmailAndPassword(email,password); closeAuthModal(); }
-  catch(e){ const map={'auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة.','auth/email-already-in-use':'هذا البريد مسجل مسبقًا.','auth/invalid-email':'البريد الإلكتروني غير صحيح.','auth/weak-password':'كلمة المرور ضعيفة.','auth/network-request-failed':'تحقق من اتصال الإنترنت.'}; err.textContent=map[e.code]||'حدث خطأ أثناء تسجيل الدخول.'; }
-  finally{btn.disabled=false;btn.textContent=authMode==='login'?'تسجيل الدخول':'إنشاء الحساب';}
-}
-function updateAccountUI(){
-  const title=document.getElementById('accountTitle'), email=document.getElementById('accountEmail'), btn=document.getElementById('accountBtn'); if(!title)return;
-  if(currentUser){ title.textContent='حساب الطالب ✓'; email.textContent=currentUser.email||'الحساب متصل'; btn.textContent='تسجيل الخروج'; btn.onclick=()=>auth.signOut(); }
-  else{ title.textContent='حساب الطالب'; email.textContent='سجّل دخولك لحفظ تقدمك على أي جهاز'; btn.textContent='تسجيل الدخول'; btn.onclick=openAuthModal; }
-}
-auth.onAuthStateChanged(async user=>{ currentUser=user; updateAccountUI(); if(user){ await loadStudentProgress(); } });
-function currentCourses(){
-  const source=currentPlanVersion==='legacy'?LEGACY_CURRICULA[currentTrack]:CURRICULA[currentTrack];
-  if(currentTrack==='general'||!source) return [];
-  const sem=source.plan[currentYear+'-'+currentSemester];
-  return sem && sem.courses ? sem.courses : [];
-}
-function renderProgressDashboard(){
-  const box=document.getElementById('progressDashboard'); if(!box) return;
-  const courses=currentCourses(); const p=getProgress();
-  if(!courses.length){ box.innerHTML='<div class="progress-empty">اختَر تخصصك وسنتك وفصلك من أعلى الصفحة لعرض تقدمك الدراسي.</div>'; return; }
-  const selected=courses.slice(0,4);
-  const avg=Math.round(courses.reduce((a,c)=>a+(Number(p[c.name])||0),0)/courses.length);
-  box.innerHTML=selected.map(c=>{const v=Number(p[c.name])||0;return `<div class="progress-card" onclick="openSubject('${escapeHtml(c.name).replace(/'/g,"\\'")}','${escapeHtml(c.code).replace(/'/g,"\\'")}','${escapeHtml(c.type).replace(/'/g,"\\'")}')"><div class="pc-top"><span class="pc-name">${escapeHtml(c.name)}</span><span class="pc-value">${v}%</span></div><div class="progress-track"><span style="width:${v}%"></span></div></div>`}).join('') + `<div class="progress-empty" style="padding:10px">متوسط إنجاز مواد الفصل: <b style="color:#20D9FF">${avg}%</b> — اضغط على أي مادة لتحديث تقدمك.</div>`;
-}
-function renderStudyStats(){
-  const box=document.getElementById('studyStatsCard'); if(!box) return;
-  const log=getStudyLog(), today=new Date().toISOString().slice(0,10), now=new Date();
-  const todayMin=log.filter(x=>x.date===today).reduce((a,x)=>a+Number(x.minutes||0),0);
-  const weekStart=new Date(now); weekStart.setHours(0,0,0,0); weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
-  const weekMin=log.filter(x=>new Date(x.date+'T00:00:00')>=weekStart).reduce((a,x)=>a+Number(x.minutes||0),0);
-  const sessions=log.filter(x=>x.date===today).length;
-  box.innerHTML=`<div class="study-stat"><b>${todayMin}</b><span>دقيقة اليوم</span></div><div class="study-stat"><b>${weekMin}</b><span>دقيقة هذا الأسبوع</span></div><div class="study-stat"><b>${sessions}</b><span>جلسة اليوم</span></div>`;
-  const s=document.getElementById('pomodoroSessions'), w=document.getElementById('pomodoroWeek'); if(s)s.textContent=sessions; if(w)w.textContent=weekMin+' د';
-}
-function formatTime(total){const m=Math.floor(total/60),s=total%60;return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
-function renderPomodoro(){
-  const time=document.getElementById('pomodoroTime'), prog=document.getElementById('pomodoroProgress'), start=document.getElementById('pomodoroStart'), mode=document.getElementById('pomodoroMode');
-  if(!time)return; const total=pomodoro.totalSeconds; const left=pomodoro.minutes*60+pomodoro.seconds; time.textContent=formatTime(left); prog.style.width=((total-left)/total*100)+'%'; start.textContent=pomodoro.running?'إيقاف مؤقت':'ابدأ الجلسة'; mode.textContent=pomodoro.mode==='study'?'دراسة':'استراحة';
-}
-function setPomodoroPreset(min,el){clearInterval(pomodoro.interval);pomodoro={minutes:min,seconds:0,running:false,mode:'study',interval:null,totalSeconds:min*60};document.querySelectorAll('.pomodoro-presets .chip').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');renderPomodoro();}
-function togglePomodoro(){
-  if(pomodoro.running){clearInterval(pomodoro.interval);pomodoro.running=false;renderPomodoro();return;}
-  pomodoro.running=true; renderPomodoro();
-  pomodoro.interval=setInterval(()=>{let left=pomodoro.minutes*60+pomodoro.seconds;if(left<=0){clearInterval(pomodoro.interval);pomodoro.running=false;if(pomodoro.mode==='study'){addStudyMinutes(Math.round(pomodoro.totalSeconds/60));alert('أحسنت! خلصت جلسة تركيز 🎉 خذ استراحة قصيرة.');pomodoro.mode='break';pomodoro.minutes=5;pomodoro.seconds=0;pomodoro.totalSeconds=300;}else{alert('انتهت الاستراحة، جاهز لجلسة جديدة؟');pomodoro.mode='study';pomodoro.minutes=25;pomodoro.seconds=0;pomodoro.totalSeconds=1500;}renderPomodoro();return;}left--;pomodoro.minutes=Math.floor(left/60);pomodoro.seconds=left%60;renderPomodoro();},1000);
-}
-function resetPomodoro(){clearInterval(pomodoro.interval);pomodoro={minutes:25,seconds:0,running:false,mode:'study',interval:null,totalSeconds:1500};renderPomodoro();}
-function openSubject(name,code,type){
-  const p=getProgress(), value=Number(p[name])||0;
-  const subjectItems=itemsFor('summaries').filter(x=>x.subject===name).slice(0,3), qItems=itemsFor('questions').filter(x=>x.subject===name);
-  document.getElementById('subjectModalContent').innerHTML=`<div class="subject-title"><h2>${escapeHtml(name)}</h2><p>${escapeHtml(code)} · ${escapeHtml(type)}</p></div><div class="subject-progress"><div class="subject-progress-head"><span>تقدمك في المادة</span><b id="subjectProgressValue">${value}%</b></div><input class="progress-range" id="subjectProgressRange" type="range" min="0" max="100" step="5" value="${value}" oninput="setSubjectProgress('${escapeHtml(name).replace(/'/g,"\\'")}',this.value)"><div class="progress-track" style="margin-top:9px"><span id="subjectProgressBar" style="width:${value}%"></span></div></div><div class="subject-actions"><button class="primary" onclick="startSubjectStudy('${escapeHtml(name).replace(/'/g,"\\'")}')">📚 ابدأ المذاكرة</button><button onclick="startSubjectQuiz('${escapeHtml(name).replace(/'/g,"\\'")}')">📝 اختبار 5 أسئلة</button></div><div class="subject-links"><button onclick="useSubjectInAI('${escapeHtml(name).replace(/'/g,"\\'")}')">🤖 اسأل المساعد</button><button onclick="filterSubjectContent('summaries','${escapeHtml(name).replace(/'/g,"\\'")}')">📄 ${subjectItems.length} ملخص</button><button onclick="filterSubjectContent('questions','${escapeHtml(name).replace(/'/g,"\\'")}')">❓ ${qItems.length} سؤال</button></div><div class="ai-note" style="margin-top:14px">تقدر تغيّر نسبة الإنجاز يدويًا، والتقدم محفوظ على جهازك.</div>`;
-  const m=document.getElementById('subjectModal');m.classList.add('open');m.setAttribute('aria-hidden','false');
-}
-function setSubjectProgress(name,value){setProgress(name,value);const v=Math.round(Number(value)||0);const a=document.getElementById('subjectProgressValue'),b=document.getElementById('subjectProgressBar');if(a)a.textContent=v+'%';if(b)b.style.width=v+'%';}
-function closeSubjectModal(){const m=document.getElementById('subjectModal');m.classList.remove('open');m.setAttribute('aria-hidden','true')}
-function startSubjectStudy(name){document.getElementById('p-subject').value=name;closeSubjectModal();switchTab('plan');document.getElementById('p-subject').focus();}
-function useSubjectInAI(name){document.getElementById('ai-subject').value=name;closeSubjectModal();switchTab('ai');document.getElementById('ai-input').focus();}
-function filterSubjectContent(tab,name){closeSubjectModal();switchTab(tab);setTimeout(()=>{const inputId=tab==='summaries'?'s-subject':tab==='questions'?'q-subject':null;if(inputId){document.getElementById(inputId).value=name;document.getElementById(inputId).dispatchEvent(new Event('input'));}renderAll();},80);}
-async function startQuickQuiz(){const courses=currentCourses();if(!courses.length)return alert('اختَر تخصصك وسنتك وفصلك أولاً.');startSubjectQuiz(courses[0].name)}
-async function startSubjectQuiz(subject){
-  const modal=document.getElementById('quizModal'), box=document.getElementById('quizContent');modal.classList.add('open');modal.setAttribute('aria-hidden','false');box.innerHTML=`<div class="quiz-loading">🤖 جاري تجهيز اختبار قصير في <b>${escapeHtml(subject)}</b>...</div>`;
-  try{
-    const prompt=`أنشئ اختباراً تعليمياً لطالب جامعي في مادة "${subject}" من 5 أسئلة اختيار من متعدد. يجب أن يكون مبنياً على المفاهيم الأكاديمية الشائعة للمادة، وكل سؤال له 4 خيارات وإجابة صحيحة واحدة. أعد JSON فقط بهذا الشكل: {"questions":[{"q":"...","options":["...","...","...","..."],"answer":0}]} ولا تضع أي نص خارج JSON. اللغة العربية.`;
-    const raw=await callGemini([{text:prompt}],2200, { responseMimeType: "application/json" }); const clean=raw.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim(); const data=JSON.parse(clean); if(!data.questions||data.questions.length<1)throw new Error('تعذر إنشاء الأسئلة');
-    activeQuiz={subject,questions:data.questions.slice(0,5)};renderQuiz();
-  }catch(e){box.innerHTML=`<div class="quiz-loading">تعذر تجهيز الاختبار حالياً.<br><small>${escapeHtml(e.message||'خطأ غير معروف')}</small><br><button class="btn" style="margin-top:12px" onclick="closeQuiz()">إغلاق</button></div>`}
-}
-function renderQuiz(){
-  const box=document.getElementById('quizContent'); if(!activeQuiz)return; box.innerHTML=`<div class="subject-title"><h2>اختبار سريع 🎯</h2><p>${escapeHtml(activeQuiz.subject)} · 5 أسئلة</p></div>`+activeQuiz.questions.map((q,i)=>`<div class="quiz-q"><h3>${i+1}. ${escapeHtml(q.q)}</h3><div class="quiz-options">${(q.options||[]).map((o,j)=>`<label class="quiz-option"><input type="radio" name="quiz${i}" value="${j}"> ${escapeHtml(o)}</label>`).join('')}</div></div>`).join('')+`<button class="btn quiz-submit" onclick="submitQuiz()">صحّح الاختبار</button>`;
-}
-function submitQuiz(){if(!activeQuiz)return;let score=0;activeQuiz.questions.forEach((q,i)=>{const a=document.querySelector(`input[name="quiz${i}"]:checked`);if(a&&Number(a.value)===Number(q.answer))score++});const pct=Math.round(score/activeQuiz.questions.length*100);const old=Number(getProgress()[activeQuiz.subject])||0;setProgress(activeQuiz.subject,Math.max(old,pct));document.getElementById('quizContent').innerHTML=`<div class="quiz-result"><div>نتيجتك</div><b>${score}/${activeQuiz.questions.length}</b><div style="margin-top:6px">${pct>=80?'ممتاز! 🔥':pct>=60?'جيد جداً، كمل مراجعة. 💪':'راجع الأساسيات وجرب مرة ثانية. 📚'}</div><button class="btn" style="margin-top:14px" onclick="startSubjectQuiz('${escapeHtml(activeQuiz.subject).replace(/'/g,"\\'")}')">اختبار جديد</button></div>`;}
-function closeQuiz(){const m=document.getElementById('quizModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');activeQuiz=null}
-function quickAI(text){document.getElementById('ai-input').value=text+(document.getElementById('ai-subject').value?'\n\nالمادة: '+document.getElementById('ai-subject').value:'');askAI();}
-// تحديث لوحة التقدم والإحصائيات عند التنقل أو تغيير النطاق
-const oldSwitchTab=switchTab; switchTab=function(tab){oldSwitchTab(tab);if(tab==='home'){renderProgressDashboard();renderStudyStats()}if(tab==='plan'){renderPomodoro();renderStudyStats()}};
-renderProgressDashboard();renderStudyStats();renderPomodoro();
-
-function toggleScope(){ document.getElementById('scopeWrap').classList.toggle('scope-open'); }
-try{ if(!localStorage.getItem('my-track')) document.getElementById('scopeWrap').classList.add('scope-open'); }catch(e){}
-loadData();
+/* ---------- التشغيل ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
+applyTheme();
+if (!D.fbUrl) D.fbUrl = DEFAULT_DB;
+if (ROLE === 'teacher' && D.passHash) startTeacher();
+else if (ROLE === 'student') {
+  let c = null; try { c = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { }
+  if (c) { $('exitBtn').style.display = ''; studentPage(c); studentRefresh(c).then(studentPage); } else loginScreen();
+} else loginScreen();
 </script>
 </body>
 </html>
